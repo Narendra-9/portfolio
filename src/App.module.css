@@ -1,37 +1,212 @@
-.page {
-  --ink: #121212;
-  --paper: #f5f1e8;
-  --white: #fffdf7;
-  --acid: #d7ff3f;
-  --coral: #ff675d;
-  --blue: #7892ff;
-  --yellow: #ffd84d;
-  min-height: 100vh;
-  overflow: clip;
-  color: var(--ink);
-  background-color: var(--paper);
-  background-image: radial-gradient(#c8c2b5 1px, transparent 1px);
-  background-size: 22px 22px;
-}
+.skip { position: fixed; z-index: 50; top: 1rem; left: 1rem; padding: .6rem 1rem; border-radius: 6px; color: var(--ground); background: var(--text); transform: translateY(-300%); }
+.skip:focus { transform: none; }
+.top { position: absolute; top: 0; height: 48px; width: 1px; }
 
-.skipLink {
+/* One shared page width */
+.header,
+.heroCopy,
+.heroFoot,
+.section,
+.contact > div,
+.contact > footer { width: min(100% - 4rem, 1080px); margin-inline: auto; }
+
+.soft { color: var(--soft); }
+.link { text-decoration-color: rgb(235 232 225 / 35%); text-decoration-thickness: 1px; text-underline-offset: .28em; transition: text-decoration-color .2s, color .2s; }
+.link:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+/* Header */
+.header {
   position: fixed;
-  z-index: 100;
-  top: .75rem;
-  left: .75rem;
-  padding: .8rem 1rem;
-  border: 3px solid var(--ink);
-  background: var(--acid);
-  font-weight: 900;
-  transform: translateY(-160%);
+  z-index: 20;
+  inset: .9rem 0 auto;
+  display: grid;
+  height: 58px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
 }
-
-.skipLink:focus {
-  transform: translateY(0);
+/* A floating drop of glass. Low contrast lifts a dark sky and tones down a pale photo, so the links read over both. */
+.glass {
+  --clear: contrast(.5) brightness(.65) saturate(280%);
+  position: absolute;
+  z-index: -1;
+  inset: 0 -1.5rem;
+  border-radius: 99px;
+  background: linear-gradient(rgb(255 255 255 / 7%), rgb(255 255 255 / 2%)), color-mix(in srgb, var(--veil) 16%, transparent);
+  /* Light gathers inside the rim, strongest at the top left and bottom right */
+  box-shadow: inset 2px 3px 5px -2px rgb(255 255 255 / 55%), inset -2px -3px 5px -2px rgb(255 255 255 / 38%), inset 0 0 14px rgb(255 255 255 / 9%), 0 10px 28px -12px rgb(0 0 0 / 35%);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(9px) var(--clear);
+  backdrop-filter: blur(9px) var(--clear);
+  transition: opacity .4s;
+  pointer-events: none;
 }
+.glass[data-bends="true"] { -webkit-backdrop-filter: var(--lens) var(--clear); backdrop-filter: var(--lens) var(--clear); }
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 18%) 22%, rgb(255 255 255 / 12%) 70%, color-mix(in srgb, var(--accent) 80%, #fff));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.header[data-scrolled="true"] .glass { opacity: 1; }
+.header a { text-decoration: none; }
+.name { justify-self: start; font-weight: 500; }
+.header nav { display: flex; gap: 1.75rem; font-size: .94rem; }
+.header nav a { opacity: .85; transition: opacity .2s; }
+.header nav a:hover,
+.header nav a[aria-current] { opacity: 1; }
+/* The current section goes bold. Each link keeps room for its bold self, so nothing moves. */
+.header nav a { display: grid; justify-items: center; }
+.header nav a::after { content: attr(data-label) / ""; height: 0; overflow: hidden; font-weight: 700; visibility: hidden; }
+.header nav a[aria-current] { color: #fff; font-weight: 700; }
+.headerEnd { display: flex; align-items: center; justify-self: end; gap: 1.6rem; }
+/* The canvas is larger than the ball to leave room for the glow */
+.orb { position: relative; height: 38px; padding: 0 .95rem 0 38px; border: 1px solid rgb(235 232 225 / 28%); border-radius: 99px; color: var(--text); background: none; font-size: .88rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: border-color .2s, background .2s, opacity .4s; }
+@starting-style { .orb { opacity: 0; } }
+.orb::before { content: ""; position: absolute; inset: -4px; } /* a finger-sized target */
+.orb:hover { border-color: var(--accent); background: rgb(235 232 225 / 7%); }
+.orb canvas { position: absolute; top: calc(50% - 20px); left: -1px; width: 40px; height: 40px; pointer-events: none; }
+.orb canvas[data-plain] { top: calc(50% - 12px); left: 7px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #fff, var(--accent) 45%, var(--panel)); }
+.resume { font-size: .94rem; }
+.resume:hover { color: var(--accent); }
+.menuButton { display: none; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 50%; color: var(--text); background: rgb(235 232 225 / 9%); font-size: 1.3rem; cursor: pointer; }
+.menu { inset: 5.1rem .75rem auto auto; min-width: 12rem; padding: .4rem; border: 1px solid var(--line); border-radius: 18px; color: var(--text); background: var(--panel); }
+.menu a { display: block; padding: .65rem .85rem; border-radius: 12px; text-decoration: none; }
+.menu a:hover { background: rgb(235 232 225 / 10%); }
 
+/* Hero */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: max(100svh, 640px);
+  grid-template-rows: 1fr auto;
+}
+.heroCopy { align-self: center; padding: 6rem 0 14vh; }
+.hero h1 {
+  max-width: 18.5em;
+  font-size: clamp(1.6rem, 2.75vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -.015em;
+  text-wrap: pretty;
+  text-shadow: 0 1px 24px rgb(20 28 34 / 35%);
+}
+/* The sun or moon itself is the button. It stays with the fixed sky, not the page. */
+.sky {
+  --body: calc(var(--size) * 200lvh);
+  position: fixed;
+  z-index: 1;
+  top: calc(var(--y) * 100lvh);
+  left: calc(var(--x) * 100%);
+  width: calc(var(--body) + 26px);
+  height: calc(var(--body) + 26px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  animation: arrive 1.2s .7s ease-out backwards;
+  transition: opacity .5s, visibility .5s;
+}
+.sky[data-away="true"] { visibility: hidden; opacity: 0; transition-duration: .25s; }
+.sky i { position: absolute; inset: 0; border: 1.5px solid rgb(255 246 228 / 75%); border-radius: 50%; animation: ring 5.4s linear infinite backwards; }
+.sky i:nth-child(2) { animation-delay: 1.8s; }
+.sky i:nth-child(3) { animation-delay: 3.6s; }
+/* No box and no shadow, just the words on the sky */
+.words {
+  position: absolute;
+  top: calc(100% + 1.7rem);
+  left: 50%;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.words small { display: block; margin-top: .1rem; font-size: .92rem; font-style: italic; font-weight: 550; letter-spacing: 0; }
+/* By day they sit a little lower, clear of the glare */
+:global(:root:is([data-time="morning"], [data-time="afternoon"])) .words { top: calc(100% + 2.5rem); }
+@media (max-aspect-ratio: 1/1) and (min-height: 641px) { :global(:root[data-time="afternoon"]) .words { top: calc(100% + 3.5rem); } }
+.sky:hover i { border-color: #fff; }
+@keyframes ring { from { opacity: 0; transform: scale(.94); } 14% { opacity: 1; } 80% { opacity: .3; } to { opacity: 0; transform: scale(1.75); } }
+@keyframes arrive { from { opacity: 0; } }
+@media (max-aspect-ratio: 1/1) { .sky { top: calc(var(--tall-y) * 100lvh); left: calc(var(--tall-x) * 100%); } }
 @media (prefers-reduced-motion: reduce) {
-  .page {
-    scroll-behavior: auto;
-  }
+  .sky, .sky i { animation: none !important; }
+  .sky i:nth-child(2) { opacity: .5; transform: scale(1.22); }
+  .sky i:nth-child(3) { opacity: .25; transform: scale(1.46); }
 }
+.heroFoot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-bottom: 1.5rem; font-size: .94rem; }
+.heroFoot p:last-child { text-align: right; }
+
+/* Sections */
+.section { padding-top: 9rem; }
+.section > h2 { margin-bottom: 2.5rem; font-size: 1.65rem; line-height: 1.25; letter-spacing: -.01em; }
+.section h3 { font-size: 1.25rem; line-height: 1.35; }
+
+/* Work */
+.section .subhead { margin-top: 7rem; padding-bottom: 1.1rem; }
+.rows li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr); gap: 2rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
+.rows h4 { margin: 0; font-size: 1rem; font-weight: 500; }
+.rowLinks { display: flex; justify-content: flex-end; gap: 1.25rem; }
+
+/* Contact */
+.contact { position: relative; isolation: isolate; display: grid; min-height: 100svh; grid-template-rows: 1fr auto; margin-top: 9rem; }
+.contact > div { align-self: center; padding-bottom: 12vh; }
+.contact h2 { margin-bottom: .4rem; font-size: 1.65rem; line-height: 1.25; }
+.contact p { font-size: 1.12rem; overflow-wrap: anywhere; }
+.contactCopy { width: fit-content; }
+.contact > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1.5rem; font-size: .94rem; }
+.contact nav { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+.contact nav a { text-decoration: none; }
+.contact nav a:hover { color: var(--accent); }
+
+@media (max-width: 980px) {
+  .header { grid-template-columns: 1fr auto; }
+  .header nav, .resume { display: none; }
+  .headerEnd { gap: .5rem; }
+  .menuButton { display: grid; }
+}
+@media (max-width: 800px) {
+  .heroFoot { grid-template-columns: 1fr 1fr; row-gap: .9rem; }
+  .heroFoot fieldset { grid-row: 1; grid-column: 1 / -1; justify-self: center; }
+  .header, .heroCopy, .heroFoot, .section, .contact > div, .contact > footer { width: calc(100% - 2.5rem); }
+  .header { top: .6rem; }
+  .glass { inset: 0 -.7rem 0 -.9rem; }
+  .name { font-size: .94rem; white-space: nowrap; }
+  .section { padding-top: 6rem; }
+  .rows li { grid-template-columns: minmax(0, 1fr); }
+  .heroCopy { padding-bottom: 5vh; }
+  .rows li { gap: .5rem; }
+  .rowLinks { justify-content: flex-start; }
+}
+/* No room for the words up there, but screen readers still get them */
+@media (max-width: 384px) { .header .orb { width: 38px; padding: 0; } .header .orb span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* Upright screens: words above, sun or moon below */
+@media (max-aspect-ratio: 1/1) {
+  .heroCopy { display: grid; min-height: 45svh; align-self: start; align-content: end; padding: 5.25rem 0 0; }
+  .hero h1 { font-size: clamp(1.4rem, 3.4vw, 2.2rem); }
+}
+
+/* The page steps aside for a conversation with the sky */
+:global(:root[data-talking]) :is(.header, main) { opacity: 0; }
+.header, main { transition: opacity .5s; }
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) {
+  .heroCopy { min-height: 0; align-self: start; padding-top: 4.5rem; }
+  .hero h1 { font-size: 1.15rem; }
+}
+/* A phone on its side: keep the words clear of the time switch */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { :global(:root) .contact .words { top: calc(100% + .3rem); } }
+@media (max-width: 360px) { .contact p { font-size: 1rem; } .words { font-size: 1.25rem; } .words small { font-size: .76rem; } }
+/* While the sun or moon travels. Opacity only, so closing a call can still return focus to the button. */
+.heroCopy { transition: opacity .5s; }
+:global(:root[data-lifted="high"]) .heroCopy,
+:global(:root[data-lifted]) .sky { opacity: 0; transition-duration: .2s; }

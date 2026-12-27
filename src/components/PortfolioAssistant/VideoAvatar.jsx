@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnamEvent, createClient } from "@anam-ai/js-sdk";
 import {
-  TbMessageCircle,
   TbMicrophone,
   TbMicrophoneOff,
   TbPhoneOff,
-  TbSparkles,
   TbVideo,
   TbX,
 } from "react-icons/tb";
+import SkyBody from "../SkyBody";
+import { spokenText } from "./spokenText";
 import styles from "./PortfolioAssistant.module.css";
 
 const VIDEO_ELEMENT_ID = "narendra-anam-avatar-video";
@@ -161,14 +161,18 @@ export default function VideoAvatar({ onClose }) {
     return anamClient;
   }, []);
 
+  const showPreparationError = useCallback((prepareError) => {
+    setStatus("error");
+    setConversationState("Video unavailable");
+    setError(prepareError instanceof Error ? prepareError.message : "Video chat could not be prepared.");
+  }, []);
+  const retryPreparation = () => prepareSession().catch(showPreparationError);
+
   useEffect(() => {
     let cancelled = false;
 
     prepareSession().catch((prepareError) => {
-      if (cancelled) return;
-      setStatus("error");
-      setConversationState("Video unavailable");
-      setError(prepareError instanceof Error ? prepareError.message : "Video chat could not be prepared.");
+      if (!cancelled) showPreparationError(prepareError);
     });
 
     return () => {
@@ -178,7 +182,7 @@ export default function VideoAvatar({ onClose }) {
       clientRef.current = null;
       if (activeClient?.isStreaming()) activeClient.stopStreaming().catch(() => {});
     };
-  }, [prepareSession]);
+  }, [prepareSession, showPreparationError]);
 
   useEffect(() => {
     transcriptRef.current?.scrollTo({
@@ -258,173 +262,71 @@ export default function VideoAvatar({ onClose }) {
 
   const remainingMs = Math.max(0, DAILY_VIDEO_LIMIT_MS - usedMs);
   const isConnected = status === "connected";
-  const headerStatus = status === "ready"
-    ? "AI Avatar Ready"
-    : status === "connected"
-      ? "Conversation Live"
-      : status === "preparing"
-        ? "Preparing Avatar"
-        : status === "connecting"
-          ? "Connecting"
-          : status === "error"
-            ? "Setup Required"
-            : "Call Ended";
-
-  if (!isConnected && status !== "connecting") {
-    return (
-      <div className={styles.videoLanding}>
-        <p className={styles.videoLandingDisclaimer}>
-          Powered by AI and fully built by me.<br />
-          Live video responses may not be perfectly accurate.
-        </p>
-        <button className={styles.videoLandingClose} type="button" onClick={() => leaveVideo(onClose)}>
-          <TbX aria-hidden="true" /> Close
-        </button>
-
-        <main className={styles.videoLandingContent}>
-          <img className={styles.videoLandingPortrait} src="/profile.jpg" alt="Narendra Vanapalli" />
-          <h2>Narendra Vanapalli</h2>
-          <p className={styles.videoLandingTagline}>See me talk, live on video.</p>
-          <p className={styles.videoLandingDescription}>
-            Have a real-time conversation with my AI avatar.
-          </p>
-          {error && <p className={styles.videoLandingError}>{error}</p>}
-          <button
-            className={styles.videoLandingStart}
-            type="button"
-            onClick={status === "error" || status === "ended" ? prepareSession : startSession}
-            disabled={status === "preparing" || remainingMs === 0}
-          >
-            <TbVideo aria-hidden="true" />
-            {status === "preparing"
-              ? "Preparing..."
-              : status === "error" || status === "ended"
-                ? "Prepare again"
-                : remainingMs === 0
-                  ? "Limit reached"
-                  : "Start Video Call"}
-          </button>
-          <p className={styles.videoLandingAllowance}>
-            {remainingMs === 0 ? "Today's video time has been used." : "3:00 free today · Resets tomorrow"}
-          </p>
-        </main>
-      </div>
-    );
-  }
+  const isConnecting = status === "connecting";
+  const needsPreparing = status === "error" || status === "ended";
+  const mode = conversationState === "Narendra is speaking"
+    ? "speaking"
+    : isConnecting || status === "preparing" || conversationState === "Thinking" ? "thinking" : isConnected ? "listening" : "idle";
 
   return (
-    <div className={styles.videoExperience}>
-      <div className={styles.videoTopbar}>
-        <div className={styles.videoHeading}>
-          <span className={styles.videoHeaderIcon}><TbVideo aria-hidden="true" /></span>
-          <div>
-            <strong>Talk with Narendra, live</strong>
-            <p>Have a real-time conversation with my AI avatar.</p>
-          </div>
+    <div className={`${styles.video} ${isConnected ? styles.videoLive : ""}`} data-voice={mode}>
+      <header className={styles.top}>
+        <p>AI video. Answers may occasionally be wrong.</p>
+        <button className={styles.round} type="button" onClick={() => leaveVideo(onClose)} aria-label="Close"><TbX aria-hidden="true" /></button>
+      </header>
+
+      {isConnected || isConnecting ? (
+        <div className={styles.screen} data-waiting={isConnecting}>
+          <video id={VIDEO_ELEMENT_ID} autoPlay playsInline />
+          {isConnecting && <SkyBody className={styles.screenOrb} mode="thinking" />}
         </div>
-        <div className={styles.videoHeaderActions}>
-          <span className={styles.videoReadyBadge}>
-            <i className={status === "error" ? styles.videoStatusError : ""} aria-hidden="true" />
-            {headerStatus}
-          </span>
-          <button className={styles.videoCloseButton} type="button" onClick={() => leaveVideo(onClose)}>
-            <TbX aria-hidden="true" /> Close
+      ) : (
+        <SkyBody className={styles.orb} mode={mode} />
+      )}
+
+      <h2 className={styles.status} aria-live="polite">
+        {isConnected || isConnecting ? conversationState : "Talk face to face"}
+      </h2>
+
+      <div className={styles.captions} ref={transcriptRef} role="log" aria-label="Transcript" tabIndex={messages.length ? 0 : undefined}>
+        {messages.length === 0
+          ? !isConnected && !isConnecting && <p className={styles.hint}>A live video call with my AI avatar.</p>
+          : messages.map((message) => (
+            <p key={message.id} data-role={message.role}>
+              <span className={styles.srOnly}>{message.role === "user" ? "You: " : "Narendra: "}</span>
+              {message.role === "user" ? message.text : spokenText(message.text)}{message.interrupted ? "…" : ""}
+            </p>
+          ))}
+      </div>
+
+      {error && <p className={styles.error} role="alert">{error}</p>}
+
+      <div className={styles.controls}>
+        {isConnected ? (
+          <>
+            <button className={styles.secondary} type="button" aria-pressed={isMuted} onClick={toggleMute}>
+              {isMuted ? <TbMicrophoneOff aria-hidden="true" /> : <TbMicrophone aria-hidden="true" />}
+              {isMuted ? "Unmute" : "Mute"}
+            </button>
+            <button className={styles.end} type="button" onClick={() => stopSession()}>
+              <TbPhoneOff aria-hidden="true" /> End
+            </button>
+          </>
+        ) : (
+          <button
+            className={styles.start}
+            type="button"
+            onClick={needsPreparing ? retryPreparation : startSession}
+            disabled={status === "preparing" || isConnecting || remainingMs === 0}
+          >
+            <TbVideo aria-hidden="true" />
+            {remainingMs === 0 ? "Limit reached" : isConnecting ? "Connecting" : status === "preparing" ? "Preparing" : needsPreparing ? "Try again" : "Start video"}
           </button>
-        </div>
+        )}
       </div>
-
-      <div className={`${styles.videoLayout} ${!isConnected ? styles.videoLayoutStarting : ""}`}>
-        <section className={styles.videoStage} aria-label="AI avatar video">
-          <video id={VIDEO_ELEMENT_ID} className={styles.avatarVideo} autoPlay playsInline />
-          {!isConnected && (
-            <div className={styles.videoConnectingScreen} aria-live="polite">
-              <span className={styles.videoConnectingLoader} aria-hidden="true">
-                <i />
-                <TbVideo />
-              </span>
-              <strong>Bringing Narendra on screen</strong>
-              <p>Connecting your microphone and preparing the live video…</p>
-            </div>
-          )}
-
-          <div className={styles.videoState} aria-live="polite">
-            <span className={isConnected ? styles.liveDot : styles.idleDot} aria-hidden="true" />
-            {conversationState}
-          </div>
-
-          {!isConnected && (
-            <div className={styles.videoPrompt}>
-              <span className={styles.videoPosterBadge}><TbVideo aria-hidden="true" /></span>
-              <strong>{status === "error" ? "Video needs configuration" : "Start the conversation"}</strong>
-              <p>{status === "error" ? "Check the setup message below, then try again." : "Connect when you’re ready to talk."}</p>
-            </div>
-          )}
-
-          {error && <p className={styles.videoError}>{error}</p>}
-
-          <div className={styles.videoCallDock}>
-            <div className={styles.videoControls}>
-              {!isConnected ? (
-                <button
-                  className={styles.videoStartButton}
-                  type="button"
-                  onClick={status === "error" || status === "ended" ? prepareSession : startSession}
-                  disabled={status === "preparing" || status === "connecting" || remainingMs === 0}
-                >
-                  <TbVideo aria-hidden="true" />
-                  {status === "preparing"
-                    ? "Preparing..."
-                    : status === "connecting"
-                      ? "Connecting..."
-                      : status === "error" || status === "ended"
-                        ? "Prepare again"
-                        : remainingMs === 0
-                          ? "Limit reached"
-                          : "Start Call"}
-                </button>
-              ) : (
-                <>
-                  <button className={styles.videoControlButton} type="button" onClick={toggleMute}>
-                    {isMuted ? <TbMicrophoneOff aria-hidden="true" /> : <TbMicrophone aria-hidden="true" />}
-                    {isMuted ? "Unmute" : "Mute"}
-                  </button>
-                  <button className={styles.videoEndButton} type="button" onClick={() => stopSession()}>
-                    <TbPhoneOff aria-hidden="true" /> End
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {isConnected && <aside className={styles.videoTranscriptPanel} aria-label="Live video conversation transcript">
-          {isConnected && (
-            <div className={styles.videoPanelTabs}>
-              <span className={styles.videoTranscriptLabel}>Live Transcript</span>
-            </div>
-          )}
-
-          <div className={styles.voiceTranscript} ref={transcriptRef} aria-live="polite">
-            {messages.length === 0 ? (
-              <div className={styles.videoTranscriptEmpty}>
-                <span><TbMessageCircle aria-hidden="true" /><TbSparkles aria-hidden="true" /></span>
-                <strong>Start a conversation</strong>
-                <p>Your live transcript will appear here as you talk with Narendra.</p>
-              </div>
-            ) : (
-              messages.map((message) => (
-                <div
-                  className={`${styles.voiceTranscriptMessage} ${message.role === "user" ? styles.voiceTranscriptUser : styles.voiceTranscriptAgent}`}
-                  key={message.id}
-                >
-                  <span>{message.role === "user" ? "You" : "Narendra"}</span>
-                  <p>{message.text}{message.interrupted ? " ..." : ""}</p>
-                </div>
-              ))
-            )}
-          </div>
-        </aside>}
-      </div>
+      <p className={styles.allowance}>
+        {Math.floor(remainingMs / 60000)}:{String(Math.floor(remainingMs / 1000) % 60).padStart(2, "0")} left today
+      </p>
     </div>
   );
 }

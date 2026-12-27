@@ -1,16 +1,20 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import {
-  TbArrowLeft,
+  TbArrowUp,
+  TbMessageCircle,
   TbMicrophone,
   TbMicrophoneOff,
   TbPhoneOff,
-  TbSend2,
-  TbSparkles,
-  TbMessageCircle,
   TbVideo,
+  TbX,
 } from "react-icons/tb";
+import { call } from "../call";
+import SkyBody from "../SkyBody";
+import LiveCaption from "./LiveCaption";
+import { createSpokenWords, hasWords } from "./spokenWords";
+import { spokenText } from "./spokenText";
 import styles from "./PortfolioAssistant.module.css";
 
 const loadVideoAvatar = () => import("./VideoAvatar");
@@ -70,81 +74,83 @@ const quickPrompts = [
   "Show me measurable impact",
 ];
 
-const idleBars = [18, 30, 46, 28, 58, 38, 70, 48, 82, 54, 72, 42, 62, 34, 50, 26, 38, 20];
+// What the text chat starts with
+const opening = (question) => (question ? [{ role: "user", text: question, eventId: "asked", pending: true }] : []);
 
-function AudioVisualizer({ active, isSpeaking, getInputData, getOutputData }) {
-  const [bars, setBars] = useState(idleBars);
-
-  useEffect(() => {
-    if (!active) {
-      setBars(idleBars);
-      return undefined;
-    }
-
-    let frameId;
-    let lastUpdate = 0;
-
-    const update = (time) => {
-      if (time - lastUpdate > 48) {
-        try {
-          const frequencyData = isSpeaking ? getOutputData() : getInputData();
-          const step = Math.max(1, Math.floor(frequencyData.length / idleBars.length));
-          const nextBars = idleBars.map((_, index) => {
-            const value = frequencyData[Math.min(index * step, frequencyData.length - 1)] || 0;
-            return Math.max(10, Math.min(100, 10 + (value / 255) * 90));
-          });
-          setBars(nextBars);
-        } catch {
-          setBars(idleBars);
-        }
-        lastUpdate = time;
-      }
-      frameId = window.requestAnimationFrame(update);
-    };
-
-    frameId = window.requestAnimationFrame(update);
-    return () => window.cancelAnimationFrame(frameId);
-  }, [active, getInputData, getOutputData, isSpeaking]);
-
-  return (
-    <div
-      className={`${styles.visualizer} ${active ? styles.visualizerActive : ""}`}
-      role="img"
-      aria-label={isSpeaking ? "Narendra is speaking" : active ? "Listening" : "Voice visualizer idle"}
-    >
-      {bars.map((height, index) => (
-        <span
-          key={index}
-          style={{ height: `${height}%`, animationDelay: `${index * 45}ms` }}
-        />
-      ))}
-    </div>
-  );
+// Average loudness of an analyser frame, scaled so normal speech fills most of the range.
+function loudness(data) {
+  if (!data?.length) return 0;
+  const voiced = Math.max(1, Math.floor(data.length * .5));
+  let sum = 0;
+  for (let i = 0; i < voiced; i += 1) sum += data[i];
+  return Math.min(1, (sum / voiced / 255) * 2.2);
 }
 
-function PortfolioAssistantExperience() {
+function PortfolioAssistantExperience({ request }) {
   const [isOpen, setIsOpen] = useState(false);
   const [assistantView, setAssistantView] = useState("chat");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [isAwaitingResponse, setIsAwaitingResponse] = useState(false);
+  const [queued, setQueued] = useState(""); // a question from the page, until it is sent
+  const [greeted, setGreeted] = useState(false);
   const [localError, setLocalError] = useState("");
   const [sessionMode, setSessionMode] = useState(null);
+  const [isAskingMic, setIsAskingMic] = useState(false);
+  const micRequest = useRef(0);
   const [voiceUsedMs, setVoiceUsedMs] = useState(readVoiceUsage);
   const inputRef = useRef(null);
   const conversationRef = useRef(null);
   const voiceTranscriptRef = useRef(null);
+  const answers = useRef(new Map()); // the spoken answers of this call, by event id
+  const interruptedAt = useRef(0);
+
+  const stopCaptions = () => answers.current.forEach((spoken) => spoken.stop(performance.now()));
+
+  // The finished text of an answer only arrives once it is nearly over, but the timing of its words comes ahead of the voice
+  const followVoice = ({ event_id: id, alignment }) => {
+    if (!alignment?.chars?.length || id < interruptedAt.current) return;
+    let spoken = answers.current.get(id);
+    if (!spoken) {
+      spoken = createSpokenWords();
+      answers.current.set(id, spoken);
+      setMessages((current) => [...current, { role: "assistant", text: "", eventId: id, spoken }]);
+    }
+    spoken.add(alignment, performance.now());
+  };
+
+  // What the visitor is saying, before the sentence is finished
+  const followVisitor = ({ user_transcript: text, event_id: id }) => {
+    if (!hasWords(text)) return;
+    setMessages((current) => [...current.filter((item) => !item.live), { role: "user", text, eventId: id, live: true }]);
+  };
 
   const conversation = useConversation({
     onConnect: () => setLocalError(""),
+    onIncomingEvent: (event) => {
+      if (event.type === "audio") followVoice(event.audio_event);
+      if (event.type === "tentative_user_transcript") followVisitor(event.tentative_user_transcription_event);
+    },
+    onInterruption: ({ event_id: id }) => {
+      interruptedAt.current = id;
+      stopCaptions();
+    },
     onDisconnect: () => {
+      stopCaptions();
       setIsAwaitingResponse(false);
       setSessionMode(null);
     },
     onMessage: (message) => {
       const role = message.role === "agent" || message.source === "ai" ? "assistant" : "user";
-      setMessages((current) => {
+      if (role === "assistant" && queued) {
+        // The visitor has already asked something, so skip the greeting and send that
+        setGreeted(true);
+        return;
+      }
+      setMessages((all) => {
+        const current = role === "user" ? all.filter((item) => !item.live) : all;
         if (role === "user") {
+          if (!hasWords(message.message)) return current;
           const pendingIndex = current.findIndex(
             (item) => item.role === "user" && item.pending && item.text === message.message,
           );
@@ -158,9 +164,15 @@ function PortfolioAssistantExperience() {
           }
         }
 
+        if (role === "assistant" && current.some((item) => item.spoken && item.eventId === message.event_id)) {
+          return current.map((item) => (item.spoken && item.eventId === message.event_id
+            ? { ...item, text: `${item.text} ${spokenText(message.message)}`.trim() }
+            : item));
+        }
+
         return [
           ...current,
-          { role, text: message.message, eventId: message.event_id, pending: false },
+          { role, text: role === "assistant" ? spokenText(message.message) : message.message, eventId: message.event_id, pending: false },
         ];
       });
       if (role === "assistant") setIsAwaitingResponse(false);
@@ -176,9 +188,17 @@ function PortfolioAssistantExperience() {
   const isConnecting = conversation.status === "connecting";
   const endSession = conversation.endSession;
 
-  const startTextSession = useCallback(() => {
+  // An answer to an older microphone prompt must not start a call the visitor has left
+  const dropMicRequest = useCallback(() => {
+    micRequest.current += 1;
+    setIsAskingMic(false);
+  }, []);
+
+  const startTextSession = useCallback((question = "") => {
     if (isConnected || isConnecting) return;
-    setMessages([]);
+    setMessages(opening(question));
+    setIsAwaitingResponse(Boolean(question));
+    setGreeted(false);
     setLocalError("");
     setSessionMode("text");
     conversation.startSession({ textOnly: true, connectionType: "websocket" });
@@ -187,6 +207,8 @@ function PortfolioAssistantExperience() {
   const startVoiceSession = async () => {
     if (isConnected || isConnecting) return;
     setMessages([]);
+    answers.current.clear();
+    interruptedAt.current = 0;
     setLocalError("");
 
     const latestUsage = readVoiceUsage();
@@ -196,25 +218,33 @@ function PortfolioAssistantExperience() {
       return;
     }
 
+    dropMicRequest();
+    const asked = micRequest.current;
+    setIsAskingMic(true);
     try {
       const permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       permissionStream.getTracks().forEach((track) => track.stop());
+      if (asked !== micRequest.current) return;
+      setIsAskingMic(false);
       setSessionMode("voice");
       conversation.startSession({ textOnly: false, connectionType: "webrtc" });
     } catch (error) {
+      if (asked !== micRequest.current) return;
+      setIsAskingMic(false);
       setSessionMode(null);
       setLocalError(
         error?.name === "NotAllowedError"
-          ? "Microphone permission is required to start the voice conversation."
+          ? "Allow the microphone to talk with me, or choose Text."
           : "I could not access your microphone. Please check your browser settings and try again.",
       );
     }
   };
 
   const endConversation = useCallback(() => {
+    dropMicRequest();
     if (conversation.status !== "disconnected") endSession();
     setIsAwaitingResponse(false);
-  }, [conversation.status, endSession]);
+  }, [conversation.status, dropMicRequest, endSession]);
 
   const closeAssistant = useCallback(() => {
     endConversation();
@@ -222,30 +252,44 @@ function PortfolioAssistantExperience() {
     setLocalError("");
   }, [endConversation]);
 
-  const openAssistant = (view) => {
-    window.dispatchEvent(new Event('portfolio:pause-music'));
+  const openAssistant = ({ view, question = "", send = false }) => {
     if (view === "video") endConversation();
     setAssistantView(view);
+    setInput(send ? "" : question);
+    setQueued(send ? question : "");
+    setMessages(opening(send ? question : ""));
+    setIsAwaitingResponse(send);
     setIsOpen(true);
     setLocalError("");
     setVoiceUsedMs(readVoiceUsage());
-    if (view === "chat") window.setTimeout(startTextSession, 0);
+    if (view === "chat") window.setTimeout(startTextSession, 0, send ? question : "");
+    // Choosing to talk is the go-ahead, so the call starts by itself
+    if (view === "voice") window.setTimeout(startVoiceSession, 0);
   };
 
+  const handledRequest = useRef(null);
   useEffect(() => {
-    const openVideoFromInvitation = () => openAssistant("video");
-    window.addEventListener('portfolio:open-video', openVideoFromInvitation);
-    return () => window.removeEventListener('portfolio:open-video', openVideoFromInvitation);
+    if (handledRequest.current === request) return;
+    handledRequest.current = request;
+    openAssistant(request);
   });
 
   const switchToChat = () => {
+    dropMicRequest();
     setAssistantView("chat");
     if (!isConnected && !isConnecting) window.setTimeout(startTextSession, 0);
   };
 
   const switchToVoice = () => {
+    setQueued("");
     if (sessionMode === "text") endConversation();
     setAssistantView("voice");
+  };
+
+  const switchToVideo = () => {
+    setQueued("");
+    endConversation();
+    setAssistantView("video");
   };
 
   const askQuestion = (question) => {
@@ -270,6 +314,18 @@ function PortfolioAssistantExperience() {
     }
   };
 
+  // A question from the page is already on screen. It goes out as soon as the greeting shows the AI is ready.
+  useEffect(() => {
+    if (!queued || !isConnected || !greeted) return;
+    setQueued("");
+    try {
+      conversation.sendUserMessage(queued);
+    } catch {
+      setLocalError("Your message could not be sent. Please try again.");
+      setIsAwaitingResponse(false);
+    }
+  });
+
   const handleSubmit = (event) => {
     event.preventDefault();
     askQuestion(input);
@@ -280,23 +336,28 @@ function PortfolioAssistantExperience() {
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") closeAssistant();
-    };
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [isOpen]);
 
-    window.addEventListener("keydown", closeOnEscape);
+  // The sky clears for a call and stays quiet behind text
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    document.documentElement.dataset.talking = assistantView;
+    call.changed();
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
+      delete document.documentElement.dataset.talking;
+      call.changed();
     };
-  }, [closeAssistant, isOpen]);
+  }, [isOpen, assistantView]);
 
   useEffect(() => {
     if (assistantView === "chat" && isOpen && isConnected) inputRef.current?.focus();
   }, [assistantView, isConnected, isOpen]);
 
   useEffect(() => {
-    [conversationRef, voiceTranscriptRef].forEach((ref) => {
+    // A spoken answer scrolls by itself, word by word
+    const refs = messages.at(-1)?.spoken ? [conversationRef] : [conversationRef, voiceTranscriptRef];
+    refs.forEach((ref) => {
       ref.current?.scrollTo({
         top: ref.current.scrollHeight,
         behavior: "smooth",
@@ -355,240 +416,175 @@ function PortfolioAssistantExperience() {
     return () => window.clearTimeout(timeoutId);
   }, []);
 
-  const voiceStatus = isConnecting || (isConnected && sessionMode === "text")
-    ? "Connecting…"
-    : isVoiceConnected && conversation.isSpeaking
-      ? "I’m speaking"
-      : isVoiceConnected
-        ? "I’m listening"
-        : "Ready when you are";
+  const connectingVoice = isConnecting || (isConnected && sessionMode === "text");
+  const lastMessage = messages.at(-1);
+  const orbMode = connectingVoice || isAwaitingResponse
+    ? "thinking"
+    : !isConnected
+      ? "idle"
+      : conversation.isSpeaking
+        ? "speaking"
+        : isVoiceConnected && lastMessage?.role === "user"
+          ? "thinking"
+          : isVoiceConnected ? "listening" : "idle";
+  const voiceStatus = isAskingMic
+    ? "Waiting for your microphone"
+    : connectingVoice
+    ? "Connecting"
+    : !isVoiceConnected
+      ? "Ask me anything"
+      : conversation.isMuted && !conversation.isSpeaking
+        ? "Microphone muted"
+        : { speaking: "Speaking", thinking: "Thinking", listening: "Listening" }[orbMode] ?? "Listening";
 
-  return (
-    <>
-      <div className={styles.launchers} aria-label="Talk with Narendra">
-        <button className={styles.launchButton} type="button" onClick={() => openAssistant("video")} aria-haspopup="dialog" aria-label="Talk to my AI video avatar" data-tooltip="Talk to my AI avatar">
-          <TbVideo className={styles.launchIcon} aria-hidden="true" />
-        </button>
-        <button className={styles.launchButton} type="button" onClick={() => openAssistant("voice")} aria-haspopup="dialog" aria-label="Chat with my AI voice" data-tooltip="Chat with my AI voice">
-          <TbMicrophone className={styles.launchIcon} aria-hidden="true" />
-        </button>
-      </div>
+  const getLevel = () => {
+    if (!isVoiceConnected) return 0;
+    try {
+      return loudness(conversation.isSpeaking
+        ? conversation.getOutputByteFrequencyData()
+        : conversation.getInputByteFrequencyData());
+    } catch {
+      return 0;
+    }
+  };
 
-      {isOpen && createPortal(
-        <div className={styles.overlay} role="presentation" onMouseDown={closeAssistant}>
-          <section
-            className={`${styles.dialog} ${assistantView === "video" ? styles.videoDialog : ""}`}
-            role="dialog"
-            aria-modal="true"
-            aria-label={
-              assistantView === "video"
-                ? "Video conversation with Narendra"
-                : assistantView === "voice"
-                  ? "Voice conversation with Narendra"
-                  : "Chat with Narendra"
-            }
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            {assistantView === "video" ? (
-              <Suspense fallback={<div className={styles.videoLoading}>Preparing video experience&hellip;</div>}>
-                <VideoAvatar
-                  onClose={closeAssistant}
-                />
-              </Suspense>
-            ) : assistantView === "voice" ? (
-              <div className={styles.voiceIntro}>
-                <p className={styles.voiceDisclaimer}>AI-powered conversation<br />Responses may occasionally be inaccurate.</p>
-                <button className={styles.voiceCloseButton} type="button" onClick={closeAssistant}>Close</button>
+  if (!isOpen) return null;
 
-                <div className={`${styles.voiceContent} ${styles.voiceExperience} ${sessionMode !== "voice" ? styles.voiceExperienceSolo : ""}`}>
-                  <div className={styles.voiceStage}>
-                    <div className={`${styles.voiceOrb} ${conversation.isSpeaking ? styles.voiceOrbSpeaking : ""}`}>
-                      <div className={styles.voicePortrait}>
-                        <img src="/profile.jpg" alt="Narendra Vanapalli" />
-                      </div>
-                    </div>
+  return createPortal(
+    <AssistantDialog
+      label={{ video: "Video conversation", voice: "Voice conversation", chat: "Text chat" }[assistantView]}
+      view={assistantView}
+      onClose={closeAssistant}
+    >
+      {assistantView === "video" ? (
+        <Suspense fallback={<p className={styles.loading}>Preparing video</p>}>
+          <VideoAvatar onClose={closeAssistant} />
+        </Suspense>
+      ) : assistantView === "voice" ? (
+        <div className={styles.voice} data-voice={orbMode}>
+          <header className={styles.top}>
+            <p>AI voice. Answers may occasionally be wrong.</p>
+            <button className={styles.round} type="button" onClick={closeAssistant} aria-label="Close"><TbX aria-hidden="true" /></button>
+          </header>
 
-                    <p className={styles.voiceEyebrow}>LIVE PORTFOLIO CONVERSATION</p>
-                    <h2>Narendra Vanapalli</h2>
-                    <p className={styles.voiceTagline}>Ask me about the products I’ve built and the problems I enjoy solving.</p>
+          <SkyBody className={styles.orb} mode={orbMode} getLevel={getLevel} />
+          <h2 className={styles.status} aria-live="polite">{voiceStatus}</h2>
 
-                    <AudioVisualizer
-                      active={isVoiceConnected}
-                      isSpeaking={conversation.isSpeaking}
-                      getInputData={conversation.getInputByteFrequencyData}
-                      getOutputData={conversation.getOutputByteFrequencyData}
-                    />
-                    <p className={styles.voiceAvailability} aria-live="polite">
-                      <span className={isVoiceConnected ? styles.liveDot : styles.idleDot} aria-hidden="true" />
-                      {voiceStatus}
-                    </p>
+          <div className={styles.captions} ref={voiceTranscriptRef} role="log" aria-label="Transcript" tabIndex={messages.length ? 0 : undefined}>
+            {messages.length === 0 ? (
+              <p className={styles.hint}>
+                {isVoiceConnected ? "Try “Walk me through your AI projects”." : "Talk with an AI version of me about my work."}
+              </p>
+            ) : messages.map((message, index) => (
+              <p key={`${message.role}-${message.eventId ?? index}-${index}`} data-role={message.role} data-spoken={Boolean(message.spoken)}>
+                <span className={styles.srOnly}>{message.role === "user" ? "You: " : "Narendra: "}</span>
+                {message.spoken ? <LiveCaption spoken={message.spoken} getLevel={getLevel} /> : message.text}
+              </p>
+            ))}
+          </div>
 
-                    <div className={styles.voiceBudget} aria-label={`${formatVoiceTime(remainingVoiceMs)} of voice time remaining today`}>
-                      <div className={styles.voiceBudgetLabel}>
-                        <span>Daily voice time</span>
-                        <strong>{formatVoiceTime(remainingVoiceMs)} left</strong>
-                      </div>
-                      <span className={styles.voiceBudgetTrack} aria-hidden="true">
-                        <span style={{ width: `${(remainingVoiceMs / DAILY_VOICE_LIMIT_MS) * 100}%` }} />
-                      </span>
-                    </div>
+          {localError && <p className={styles.error} role="alert">{localError}</p>}
 
-                    {localError && <p className={styles.connectionError}>{localError}</p>}
-
-                    <div className={styles.voiceActions}>
-                      {!isVoiceConnected ? (
-                        <button
-                          className={styles.voiceStartButton}
-                          type="button"
-                          onClick={startVoiceSession}
-                          disabled={isConnecting || isConnected || isVoiceLimitReached}
-                        >
-                          <TbMicrophone aria-hidden="true" />
-                          {isVoiceLimitReached
-                            ? "Limit reached"
-                            : isConnecting || isConnected
-                              ? "Switching to voice…"
-                              : "Start conversation"}
-                        </button>
-                      ) : (
-                        <>
-                          <button className={styles.voiceChatButton} type="button" onClick={() => conversation.setMuted(!conversation.isMuted)}>
-                            {conversation.isMuted ? <TbMicrophoneOff aria-hidden="true" /> : <TbMicrophone aria-hidden="true" />}
-                            {conversation.isMuted ? "Unmute" : "Mute"}
-                          </button>
-                          <button className={styles.endCallButton} type="button" onClick={endConversation}>
-                            <TbPhoneOff aria-hidden="true" />
-                            End
-                          </button>
-                        </>
-                      )}
-                      <button className={styles.voiceChatButton} type="button" onClick={switchToChat}>
-                        <TbMessageCircle aria-hidden="true" />
-                        Text chat
-                      </button>
-                    </div>
-                  </div>
-
-                  {sessionMode === "voice" && (
-                    <aside className={styles.voiceTranscriptPanel} aria-label="Live conversation transcript">
-                      <div className={styles.voiceTranscriptHeader}>
-                        <div>
-                          <span>LIVE TRANSCRIPT</span>
-                          <strong>Conversation</strong>
-                        </div>
-                        <span className={isVoiceConnected ? styles.transcriptLive : styles.transcriptIdle}>
-                          {isVoiceConnected ? "Live" : "Connecting"}
-                        </span>
-                      </div>
-                      <div className={styles.voiceTranscript} ref={voiceTranscriptRef} aria-live="polite">
-                        {messages.length === 0 ? (
-                          <p className={styles.voiceTranscriptEmpty}>
-                            What you ask and what I say will appear here as the conversation happens.
-                          </p>
-                        ) : (
-                          messages.map((message, index) => (
-                            <div
-                              className={`${styles.voiceTranscriptMessage} ${message.role === "user" ? styles.voiceTranscriptUser : styles.voiceTranscriptAgent}`}
-                              key={`voice-${message.role}-${message.eventId ?? index}-${index}`}
-                            >
-                              <span>{message.role === "user" ? "You" : "Narendra"}</span>
-                              <p>{message.text}</p>
-                            </div>
-                          ))
-                        )}
-                        {isAwaitingResponse && (
-                          <div className={`${styles.voiceTranscriptMessage} ${styles.voiceTranscriptAgent}`}>
-                            <span>Narendra</span>
-                            <p className={styles.typing} aria-label="Preparing answer"><i /><i /><i /></p>
-                          </div>
-                        )}
-                      </div>
-                    </aside>
-                  )}
-                </div>
-              </div>
+          <div className={styles.controls}>
+            {isVoiceConnected ? (
+              <>
+                <button className={styles.secondary} type="button" aria-pressed={conversation.isMuted} onClick={() => conversation.setMuted(!conversation.isMuted)}>
+                  {conversation.isMuted ? <TbMicrophoneOff aria-hidden="true" /> : <TbMicrophone aria-hidden="true" />}
+                  {conversation.isMuted ? "Unmute" : "Mute"}
+                </button>
+                <button className={styles.end} type="button" onClick={endConversation}>
+                  <TbPhoneOff aria-hidden="true" /> End
+                </button>
+              </>
             ) : (
-              <div className={styles.chatView}>
-                <div className={styles.chatHeader}>
-                  <button className={styles.chatBackButton} type="button" onClick={switchToVoice} aria-label="Open voice conversation">
-                    <TbArrowLeft aria-hidden="true" />
-                  </button>
-                  <div className={styles.chatIdentity}>
-                    <div>
-                      <strong>Chat with Narendra</strong>
-                      <span>{isConnected ? "Online · Ask me anything about my work" : isConnecting ? "Connecting…" : "Offline"}</span>
-                    </div>
-                  </div>
-                  <button className={styles.chatCloseButton} type="button" onClick={closeAssistant}>Close</button>
-                </div>
+              <button className={styles.start} type="button" onClick={startVoiceSession} disabled={isAskingMic || connectingVoice || isVoiceLimitReached}>
+                <TbMicrophone aria-hidden="true" />
+                {isVoiceLimitReached ? "Limit reached" : connectingVoice ? "Connecting" : "Start talking"}
+              </button>
+            )}
+            <button className={styles.secondary} type="button" onClick={switchToChat}>
+              <TbMessageCircle aria-hidden="true" /> Text
+            </button>
+            <button className={styles.secondary} type="button" onClick={switchToVideo}>
+              <TbVideo aria-hidden="true" /> Video
+            </button>
+          </div>
+          <p className={styles.allowance}>{formatVoiceTime(remainingVoiceMs)} left today</p>
+        </div>
+      ) : (
+        <div className={styles.chat} data-voice={orbMode}>
+          <header className={styles.top}>
+            <p>{isConnected ? "AI chat. Answers may occasionally be wrong." : isConnecting ? "Connecting" : "Offline"}</p>
+            <button className={styles.secondary} type="button" onClick={switchToVoice}><TbMicrophone aria-hidden="true" /> Voice</button>
+            <button className={styles.round} type="button" onClick={closeAssistant} aria-label="Close"><TbX aria-hidden="true" /></button>
+          </header>
 
-                <div className={styles.chatPanel}>
-                  <div className={styles.conversation} ref={conversationRef} aria-live="polite">
-                    {messages.map((message, index) => (
-                      <div className={`${styles.message} ${styles[message.role]}`} key={`${message.role}-${message.eventId ?? index}-${index}`}>
-                        <p>{message.text}</p>
-                      </div>
-                    ))}
-
-                    {messages.length === 0 && !isAwaitingResponse && (
-                      <div className={styles.chatEmptyState}>
-                        <span className={styles.chatSpark}><TbSparkles aria-hidden="true" /></span>
-                        <h2>{isConnecting ? "Connecting you…" : "Let’s talk"}</h2>
-                        <p>Ask about my AI projects, experience, engineering decisions, certifications, or measurable impact.</p>
-                        <div className={styles.followUps}>
-                          {quickPrompts.map((prompt) => (
-                            <button type="button" onClick={() => askQuestion(prompt)} disabled={!isConnected} key={prompt}>
-                              {prompt}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {isAwaitingResponse && (
-                      <div className={`${styles.message} ${styles.assistant}`}>
-                        <p className={styles.typing} aria-label="Preparing answer"><i /><i /><i /></p>
-                      </div>
-                    )}
-
-                    {localError && (
-                      <div className={styles.chatError} role="alert">
-                        <p>{localError}</p>
-                        <button type="button" onClick={startTextSession}>Try again</button>
-                      </div>
-                    )}
-                  </div>
-
-                  <form className={styles.chatForm} onSubmit={handleSubmit}>
-                    <label className={styles.srOnly} htmlFor="portfolio-question">Ask a question</label>
-                    <input
-                      id="portfolio-question"
-                      ref={inputRef}
-                      value={input}
-                      onChange={(event) => setInput(event.target.value)}
-                      placeholder={isConnected ? "Ask me something…" : "Connecting to Narendra…"}
-                      autoComplete="off"
-                      disabled={!isConnected}
-                    />
-                    <button type="submit" disabled={!input.trim() || !isConnected || isAwaitingResponse} aria-label="Send message">
-                      <TbSend2 aria-hidden="true" />
-                    </button>
-                  </form>
-                </div>
+          <div className={styles.messages} ref={conversationRef} role="log" aria-label="Conversation">
+            {messages.map((message, index) => message.text && (
+              <p key={`${message.role}-${message.eventId ?? index}-${index}`} data-role={message.role}>
+                <span className={styles.srOnly}>{message.role === "user" ? "You: " : "Narendra: "}</span>
+                {message.text}
+              </p>
+            ))}
+            {messages.length > 0 && isConnected && !messages.some(({ role }) => role === "user") && (
+              <div className={styles.prompts}>
+                {quickPrompts.map((prompt) => (
+                  <button className={styles.secondary} type="button" onClick={() => askQuestion(prompt)} key={prompt}>{prompt}</button>
+                ))}
               </div>
             )}
-          </section>
-        </div>,
-        document.body,
+            {(isAwaitingResponse || (!messages.length && !localError)) && (
+              <div className={styles.waiting} role="status"><i /><span>{isAwaitingResponse ? "Thinking" : "Connecting"}</span></div>
+            )}
+            {localError && (
+              <div className={styles.error} role="alert">
+                <span>{localError}</span>
+                <button className={styles.secondary} type="button" onClick={() => startTextSession(queued)}>Try again</button>
+              </div>
+            )}
+          </div>
+
+          <form className={styles.form} onSubmit={handleSubmit}>
+            <label className={styles.srOnly} htmlFor="portfolio-question">Ask a question</label>
+            <input
+              id="portfolio-question"
+              ref={inputRef}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={isConnected ? "Ask about my work" : "Connecting"}
+              autoComplete="off"
+              disabled={!isConnected}
+            />
+            <button className={styles.send} type="submit" disabled={!input.trim() || !isConnected || isAwaitingResponse} aria-label="Send message">
+              <TbArrowUp aria-hidden="true" />
+            </button>
+          </form>
+        </div>
       )}
-    </>
+    </AssistantDialog>,
+    document.body,
   );
 }
 
-export default function PortfolioAssistant() {
+function AssistantDialog({ label, view, onClose, children }) {
+  const ref = useRef(null);
+  // Closing it before it is removed returns focus to the button that opened it
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog ref={ref} className={styles.dialog} data-view={view} aria-label={label} onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      {children}
+    </dialog>
+  );
+}
+
+export default function PortfolioAssistant({ request }) {
   return (
     <ConversationProvider agentId={AGENT_ID}>
-      <PortfolioAssistantExperience />
+      <PortfolioAssistantExperience request={request} />
     </ConversationProvider>
   );
 }

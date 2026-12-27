@@ -1,0 +1,29 @@
+.scene {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100lvh;
+  overflow: hidden;
+  background: linear-gradient(#27374a, #5c6b72 42%, #c08f6b 60%, #2c3431 78%, var(--ground));
+}
+.scene[data-time="afternoon"] { background: linear-gradient(#214a6e, #4a7894 42%, #99b3ba 60%, #1b2a22 80%, var(--ground)); }
+.scene[data-time="evening"] { background: linear-gradient(#1d1b33, #5c405c 42%, #c9664f 60%, #241b25 80%, var(--ground)); }
+.scene[data-time="night"] { background: linear-gradient(#080b11, #0d131b 50%, #1e2229 60%, var(--ground)); }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grain {
+  position: absolute;
+  inset: -110px;
+  opacity: .06;
+  background: var(--grain) 0 0 / 110px;
+  mix-blend-mode: overlay;
+  animation: grain .7s steps(1) infinite;
+}
+.veil { position: absolute; inset: 0; background: var(--veil); opacity: var(--depth, 0); }
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-37px, 24px); }
+  40% { transform: translate(28px, -41px); }
+  60% { transform: translate(-19px, -30px); }
+  80% { transform: translate(44px, 17px); }
+}
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } }

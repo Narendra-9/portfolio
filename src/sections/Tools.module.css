@@ -1,0 +1,27 @@
+.story { display: grid; gap: 1.1rem; max-width: 58rem; color: var(--soft); font-size: 1.6rem; line-height: 1.6; letter-spacing: -.01em; }
+.story p { text-wrap: pretty; }
+.story button { display: inline; padding: 0; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); color: #fff; background: none; font: inherit; font-weight: 500; line-height: 1.15; letter-spacing: inherit; cursor: pointer; transition: color .2s, border-color .2s; }
+.story button:hover { border-color: var(--accent); }
+.story [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+.note { min-height: 3.4em; margin-top: 1.9rem; }
+.note > span { animation: change .35s ease-out; }
+.note strong { margin-right: .35rem; color: var(--accent); font-weight: 500; }
+@keyframes change { from { opacity: 0; } }
+
+.all { margin-top: .75rem; border-block: 1px solid var(--line); }
+.all summary { display: flex; align-items: center; justify-content: space-between; padding: .95rem 0; cursor: pointer; list-style: none; }
+.all summary::-webkit-details-marker { display: none; }
+.all summary:hover svg { color: var(--text); }
+.all svg { color: var(--soft); transition: transform .25s, color .2s; }
+.all[open] svg { transform: rotate(180deg); }
+.all dl { padding-bottom: .5rem; }
+.all dl > div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+.all dt { color: var(--soft); }
+
+@media (max-width: 640px) {
+  .story { font-size: 1.24rem; line-height: 1.7; }
+  .note { min-height: 8.5em; margin-top: 1.4rem; }
+  .all { margin-top: .75rem; }
+  .all dl > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+}
