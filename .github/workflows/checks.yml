@@ -1,0 +1,41 @@
+name: Checks
+
+on:
+  push:
+  schedule:
+    - cron: '30 3 * * 1' # Mondays, 9:00 in Bengaluru
+  workflow_dispatch: # by hand, after a change to the AI
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Site builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  answers:
+    name: AI answers
+    needs: site # no credits spent on a site that does not build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node evals/run.mjs ${{ github.event_name != 'push' && '--all' || '' }}
