@@ -70,6 +70,7 @@ export const projects = [
     summary: 'Parking management for drivers and administrators, from finding a spot to tracking revenue.',
     stack: ['Flask', 'SQLAlchemy', 'SQLite', 'Bootstrap', 'Chart.js'],
     code: 'https://github.com/Narendra-9/vehicle-parking-app',
+    live: 'https://vehicle-parking-app-o6jm.onrender.com',
   },
   {
     id: 'fitness',

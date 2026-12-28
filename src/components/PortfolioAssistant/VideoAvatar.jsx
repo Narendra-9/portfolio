@@ -283,8 +283,8 @@ export default function VideoAvatar({ onClose }) {
 
       {isConnected || isConnecting ? (
         <div className={styles.screen} data-waiting={isConnecting} style={{ "--ratio": ratio }}>
+          <SkyBody className={styles.screenOrb} mode={mode} />
           <video id={VIDEO_ELEMENT_ID} autoPlay playsInline onLoadedMetadata={fitPicture} onResize={fitPicture} />
-          {isConnecting && <SkyBody className={styles.screenOrb} mode="thinking" />}
         </div>
       ) : (
         <SkyBody className={styles.orb} mode={mode} />

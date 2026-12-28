@@ -57,7 +57,7 @@
 }
 /* The AI on the left, the visitor on the right, as in the text chat */
 .captions p { max-width: 88%; flex: none; align-self: flex-start; font-size: 1.125rem; line-height: 1.45; text-wrap: pretty; animation: caption .4s ease-out; }
-.captions [data-role="user"] { max-width: 80%; align-self: flex-end; padding: .5rem 1rem; border-radius: 10px; background: rgb(255 255 255 / 14%); }
+.captions [data-role="user"] { align-self: flex-end; text-align: right; }
 .captions .hint { max-width: none; align-self: center; color: var(--soft); text-align: center; }
 /* Words still to come wait faintly in place, so the lines don't jump as they are said */
 .captions [data-spoken="true"] { text-wrap: wrap; }
@@ -127,13 +127,15 @@
 .screen video { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .screen[data-waiting="true"] { background: none; }
 .screenOrb { width: min(44dvh, 80%); aspect-ratio: 1; place-self: center; }
+/* During the call the sun or moon stays right behind the picture, small enough to be hidden */
+.videoLive .screenOrb { width: auto; height: 55%; }
 .videoLive .status { font-size: 1.25rem; }
 .videoLive .captions { height: 8rem; margin-top: 0; }
 
 /* Text chat */
 .messages { display: flex; width: min(100%, 48rem); min-height: 0; flex: 1; flex-direction: column; gap: 1.25rem; padding: 1.5rem 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 30%) transparent; }
 .messages > p { max-width: 90%; font-size: 1.0625rem; line-height: 1.6; white-space: pre-line; animation: caption .4s ease-out; }
-.messages > [data-role="user"] { align-self: flex-end; max-width: 80%; padding: .75rem 1.2rem; border-radius: 10px; background: rgb(255 255 255 / 14%); }
+.messages > [data-role="user"] { align-self: flex-end; text-align: right; }
 .prompts { display: flex; flex-wrap: wrap; gap: .6rem; animation: caption .4s .15s ease-out backwards; }
 .waiting { display: flex; align-items: center; gap: .75rem; color: var(--soft); }
 .waiting i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); animation: glow 1.1s ease-in-out infinite alternate; }
