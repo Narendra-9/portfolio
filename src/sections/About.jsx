@@ -10,7 +10,7 @@ const story = [
   ['Electronics came first.', 'I studied circuits, then found I liked writing code more than wiring boards. So I took up programming and data science through IIT Madras.'],
   ['Then I learned the hard way, on purpose.', 'I built my first apps by hand, no AI. Slow, but now I can tell when AI writes bad code.'],
   ['Now I build AI for a living.', 'From intern in 2024 to ML engineer today. I like the unglamorous part best: taking something that works once and making it work every time.'],
-  ['Away from the screen,', 'it’s coffee, long rides and console games.'],
+  ['Away from the screen,', 'it’s travelling, long rides and console games.'],
 ];
 
 // Turns true once, when the element comes into view

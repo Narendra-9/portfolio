@@ -9,6 +9,7 @@ import Awards from './sections/Awards';
 import Contact from './sections/Contact';
 import Experience from './sections/Experience';
 import Hero from './sections/Hero';
+import Life from './sections/Life';
 import Tools from './sections/Tools';
 import Work from './sections/Work';
 import { links } from './data/portfolio';
@@ -46,7 +47,7 @@ export default function App() {
     const middle = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (entry.isIntersecting) setCurrent(entry.target.id);
     }), { rootMargin: '-45% 0px -54%' });
-    ['home', 'tools', ...sections.map(({ id }) => id)].forEach((id) => middle.observe(document.getElementById(id)));
+    ['home', 'tools', 'life', ...sections.map(({ id }) => id)].forEach((id) => middle.observe(document.getElementById(id)));
     return () => {
       observer.disconnect();
       middle.disconnect();
@@ -85,6 +86,7 @@ export default function App() {
         <Work onAsk={ask} />
         <Tools />
         <Awards />
+        <Life />
         <Contact onAsk={ask} time={time} onTime={setTime} at={sky.at} away={!ended || travelling} onArrive={setEnded} />
       </main>
       <Suspense fallback={null}>

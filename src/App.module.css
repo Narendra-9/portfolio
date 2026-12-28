@@ -162,11 +162,14 @@
 .contact { position: relative; isolation: isolate; display: grid; min-height: 100svh; grid-template-rows: 1fr auto; margin-top: 9rem; }
 .contact > div { align-self: center; padding-bottom: 12vh; }
 .contact h2 { margin-bottom: .4rem; font-size: 1.65rem; line-height: 1.25; }
-.contact p { font-size: 1.12rem; overflow-wrap: anywhere; }
+.contactCopy p { font-size: 1.12rem; overflow-wrap: anywhere; }
 .contactCopy { width: fit-content; }
-.contact > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1.5rem; font-size: .94rem; }
-.contact nav { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
-.contact nav a { text-decoration: none; }
+.contact > footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; padding-bottom: 1.5rem; font-size: .94rem; }
+.contact footer p { margin-bottom: .3rem; color: var(--soft); }
+.heart { color: #f08a7c; vertical-align: -.12em; }
+.contact nav { display: flex; flex-wrap: wrap; gap: .75rem 1.6rem; margin-top: 1.6rem; }
+.contact nav a { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
+.contact nav svg { width: 1.3rem; height: 1.3rem; }
 .contact nav a:hover { color: var(--accent); }
 
 @media (max-width: 980px) {
@@ -202,10 +205,14 @@
 @media (max-aspect-ratio: 1/1) and (max-height: 640px) {
   .heroCopy { min-height: 0; align-self: start; padding-top: 4.5rem; }
   .hero h1 { font-size: 1.15rem; }
+  .contact > footer { gap: .6rem; font-size: .82rem; }
 }
 /* A phone on its side: keep the words clear of the time switch */
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) { :global(:root) .contact .words { top: calc(100% + .3rem); } }
-@media (max-width: 360px) { .contact p { font-size: 1rem; } .words { font-size: 1.25rem; } .words small { font-size: .76rem; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  :global(:root) .contact .words { top: calc(100% + .3rem); }
+  .contact > div { align-self: start; padding: 5.5rem 0 0; }
+}
+@media (max-width: 360px) { .contactCopy p { font-size: 1rem; } .words { font-size: 1.25rem; } .words small { font-size: .76rem; } }
 /* While the sun or moon travels. Opacity only, so closing a call can still return focus to the button. */
 .heroCopy { transition: opacity .5s; }
 :global(:root[data-lifted="high"]) .heroCopy,

@@ -1,0 +1,7 @@
+.signature { display: block; width: 13.5rem; height: auto; color: #fff; }
+.signature mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.1; }
+.signature[data-signed="true"] mask path { animation: sign var(--time) calc(.3s + var(--delay)) cubic-bezier(.4, .1, .5, .95) forwards; }
+@keyframes sign { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .signature mask path { stroke-dashoffset: 0; animation: none !important; } }
+/* Small screens keep it clear of the sun or moon's label */
+@media (max-height: 640px) { .signature { width: 9rem; } }
