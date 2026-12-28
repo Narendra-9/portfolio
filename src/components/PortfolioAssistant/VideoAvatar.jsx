@@ -89,6 +89,7 @@ export default function VideoAvatar({ onClose }) {
   const [error, setError] = useState("");
   const [isMuted, setIsMuted] = useState(false);
   const [usedMs, setUsedMs] = useState(readVideoUsage);
+  const [ratio, setRatio] = useState(1.5); // width over height of the avatar's picture
 
   const stopSession = useCallback(async ({ preserveError = false } = {}) => {
     endingRef.current = true;
@@ -248,6 +249,11 @@ export default function VideoAvatar({ onClose }) {
     }
   };
 
+  // The frame takes the shape of the picture, so the head is never cut off
+  const fitPicture = ({ currentTarget: { videoWidth, videoHeight } }) => {
+    if (videoWidth && videoHeight) setRatio(videoWidth / videoHeight);
+  };
+
   const toggleMute = () => {
     const anamClient = clientRef.current;
     if (!anamClient?.isStreaming()) return;
@@ -276,8 +282,8 @@ export default function VideoAvatar({ onClose }) {
       </header>
 
       {isConnected || isConnecting ? (
-        <div className={styles.screen} data-waiting={isConnecting}>
-          <video id={VIDEO_ELEMENT_ID} autoPlay playsInline />
+        <div className={styles.screen} data-waiting={isConnecting} style={{ "--ratio": ratio }}>
+          <video id={VIDEO_ELEMENT_ID} autoPlay playsInline onLoadedMetadata={fitPicture} onResize={fitPicture} />
           {isConnecting && <SkyBody className={styles.screenOrb} mode="thinking" />}
         </div>
       ) : (
