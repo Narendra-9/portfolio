@@ -70,7 +70,7 @@ export default function App() {
         </nav>
         <div className={styles.headerEnd}>
           {/* On the opening and closing screens the sun or moon has this job */}
-          {begun && !ended && <button type="button" className={styles.orb} aria-haspopup="dialog" onClick={() => ask('voice')}><Orb /><span>Talk to my AI</span></button>}
+          {begun && !ended && <button type="button" className={styles.orb} aria-haspopup="dialog" onClick={() => ask('chat')}><Orb /><span>Talk to my AI</span></button>}
           <a className={styles.resume} href={resume} target="_blank" rel="noreferrer">Resume</a>
           <button type="button" className={styles.menuButton} popoverTarget="menu" aria-label="Menu"><TbMenu2 aria-hidden="true" /></button>
         </div>

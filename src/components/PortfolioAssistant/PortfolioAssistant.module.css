@@ -11,7 +11,7 @@
   background: linear-gradient(transparent 46%, rgb(8 11 14 / 60%) 72%);
   animation: open .8s .25s ease-out backwards;
 }
-.dialog[data-view="chat"] { background: var(--veil); }
+.dialog[data-view="chat"] { background: linear-gradient(transparent 20%, rgb(8 11 14 / 46%) 62%); }
 .dialog::backdrop { background: none; }
 .dialog :focus-visible { outline-color: #fff; }
 .dialog button:disabled { cursor: not-allowed; opacity: .5; }
@@ -90,6 +90,8 @@
 .end:hover { background: #b9272e; }
 .controls button:active { transform: scale(.97); }
 .controls svg,
+.calls svg,
+.talk svg,
 .top svg { width: 1.2em; height: 1.2em; }
 
 .round {
@@ -99,7 +101,7 @@
   flex: none;
   place-items: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: 50%;
   color: #fff;
   background: rgb(255 255 255 / 13%);
   font-size: 1.1rem;
@@ -132,26 +134,96 @@
 .videoLive .status { font-size: 1.25rem; }
 .videoLive .captions { height: 8rem; margin-top: 0; }
 
-/* Text chat */
-.messages { display: flex; width: min(100%, 48rem); min-height: 0; flex: 1; flex-direction: column; gap: 1.25rem; padding: 1.5rem 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 30%) transparent; }
-.messages > p { max-width: 90%; font-size: 1.0625rem; line-height: 1.6; white-space: pre-line; animation: caption .4s ease-out; }
-.messages > [data-role="user"] { align-self: flex-end; text-align: right; }
-.prompts { display: flex; flex-wrap: wrap; gap: .6rem; animation: caption .4s .15s ease-out backwards; }
-.waiting { display: flex; align-items: center; gap: .75rem; color: var(--soft); }
-.waiting i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); animation: glow 1.1s ease-in-out infinite alternate; }
-@keyframes glow { from { opacity: .35; } }
+/* Text chat. It opens on the clear sky, with the sun or moon over the question box. */
+.chat > * { flex: none; }
+.guide { width: min(34dvh, 70vw, 300px); min-height: 0; flex: 0 1 auto; aspect-ratio: 1; margin-top: auto; }
+.guide > div { width: 100%; height: 100%; }
+.chat[data-fresh="true"] .guide { cursor: pointer; }
+.welcome { margin-bottom: 1.75rem; text-align: center; animation: caption .7s .35s ease-out backwards; }
+.welcome h2 { margin: 0; font-size: 2rem; font-weight: 450; line-height: 1.25; letter-spacing: -.015em; }
+.welcome p { margin-top: .5rem; color: var(--soft); font-size: 1.0625rem; }
+.welcome span { display: inline-block; }
+.calls { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem; }
+.calls button { min-height: 50px; padding-inline: 1.6rem; border-radius: 99px; }
+.calls button:active { transform: scale(.97); }
 
-.form { display: flex; width: min(100%, 48rem); gap: .5rem; padding: .4rem; border: 1px solid var(--line); border-radius: 12px; background: rgb(255 255 255 / 12%); }
-.form:focus-within { background: rgb(255 255 255 / 17%); }
-.form input { min-width: 0; flex: 1; padding: .6rem 1.1rem; border: 0; outline: none; color: #fff; background: none; font-size: 1.0625rem; }
+/* Clear glass, lit along its rim */
+.form,
+.calls .secondary,
+.prompts button,
+.turn [data-role="user"] {
+  border: 1px solid rgb(255 255 255 / 16%);
+  background: linear-gradient(rgb(255 255 255 / 13%), rgb(255 255 255 / 6%));
+  box-shadow: inset 1px 1.5px 2px -1px rgb(255 255 255 / 50%), inset -1px -1.5px 2px -1px rgb(255 255 255 / 22%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+.form { display: flex; width: min(100%, 42rem); align-items: center; gap: .3rem; padding: .45rem; border-radius: 99px; transition: border-color .3s; }
+.form:focus-within { border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+.form input { min-width: 0; flex: 1; padding: .6rem .6rem .6rem 1.25rem; border: 0; outline: none; color: #fff; background: none; font-size: 1.0625rem; }
 .form input::placeholder { color: var(--soft); opacity: 1; }
-.send { display: grid; width: 48px; height: 48px; flex: none; place-items: center; border: 0; border-radius: 8px; color: var(--ground); background: var(--text); font-size: 1.3rem; cursor: pointer; }
+.send { display: grid; width: 46px; height: 46px; flex: none; place-items: center; border: 0; border-radius: 50%; font-size: 1.25rem; cursor: pointer; transition: background .25s, color .25s, transform .2s; }
+.talk { display: inline-flex; min-height: 46px; flex: none; align-items: center; gap: .45rem; padding: 0 1.05rem; border: 0; border-radius: 99px; color: var(--text); background: rgb(255 255 255 / 12%); font-size: .95rem; font-weight: 500; cursor: pointer; transition: background .25s; }
+.talk:hover { background: rgb(255 255 255 / 22%); }
+.send { color: var(--ground); background: var(--text); }
+.dialog .send:disabled { color: var(--soft); background: rgb(255 255 255 / 10%); opacity: 1; }
+.send:active { transform: scale(.94); }
+
+.prompts { display: flex; width: min(100%, 56rem); flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1.1rem 0 auto; animation: caption .7s .55s ease-out backwards; }
+.prompts button { min-height: 44px; padding: .55rem 1.15rem; border-radius: 99px; color: var(--text); font-size: .95rem; cursor: pointer; transition: border-color .25s, opacity .4s; }
+.prompts button:hover:not(:disabled) { border-color: var(--accent); }
+
+/* Once something is asked, the sky quietens and the sun or moon moves up beside the title */
+.chat[data-fresh="false"] .guide { position: absolute; top: .9rem; left: .9rem; width: 60px; margin: 0; }
+.chat[data-fresh="false"] .top p { padding-left: 3.4rem; }
+/* It scrolls across the whole width, not only over the words */
+.chat > .messages { min-height: 0; flex: 1; align-self: stretch; margin: .75rem -1.5rem 0; padding: 1.75rem max(1.5rem, calc(50% - 19.5rem)); overflow-y: auto; overscroll-behavior: contain; container-type: size; outline-offset: -2px; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 1.75rem, #000 calc(100% - 1.75rem), transparent); mask-image: linear-gradient(transparent, #000 1.75rem, #000 calc(100% - 1.75rem), transparent); }
+.turn { display: flex; flex-direction: column; gap: 1.5rem; }
+.turn + .turn { margin-top: 1.75rem; }
+.turn:last-child { min-height: 100cqh; }
+.turn p { position: relative; flex: none; font-size: 1.125rem; line-height: 1.65; white-space: pre-line; text-wrap: pretty; }
+.turn [data-role="user"] { max-width: 85%; align-self: flex-end; padding: .6rem 1.15rem; border-radius: 22px; font-size: 1.0625rem; line-height: 1.5; animation: caption .5s ease-out; }
+.unfold { animation: unfold .6s calc(var(--i) * 28ms) ease-out backwards; }
+@keyframes unfold { from { opacity: 0; filter: blur(4px); } }
+.turn .waiting { min-height: 1.65em; color: var(--soft); font-size: .95rem; font-style: italic; }
+.musing { display: inline-block; animation: musing 2.2s ease-in-out both; }
+@keyframes musing { 0% { opacity: 0; filter: blur(4px); transform: translateY(5px); } 20%, 82% { opacity: 1; filter: none; transform: none; } 100% { opacity: 0; filter: blur(4px); transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .musing { animation: none; } }
+.problem { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; margin-bottom: 1rem; color: #ffb9b3; }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-height: 700px) {
   .orb { width: min(38dvh, 80vw); }
   .captions { height: 5.5rem; margin-top: .5rem; }
+}
+/* On a phone the box waits by the thumb, with the questions just above it */
+@media (max-width: 640px) {
+  .welcome { margin-bottom: auto; padding-bottom: 1.25rem; }
+  .calls { flex-wrap: nowrap; gap: .5rem; }
+  .calls button { padding-inline: 1.15rem; white-space: nowrap; }
+  .prompts { order: 1; flex-direction: column; align-items: flex-start; margin: 0 0 1rem; }
+  .form { order: 2; }
+  .welcome h2 { font-size: 1.75rem; }
+}
+@media (max-width: 360px) {
+  .prompts button { padding-inline: .95rem; font-size: .875rem; }
+  .form { gap: 0; }
+  .form input { padding: .6rem 0 .6rem 1rem; font-size: 1rem; }
+  .calls button { gap: .4rem; padding-inline: .8rem; font-size: .95rem; }
+  .talk { width: 46px; justify-content: center; padding: 0; margin-right: .3rem; }
+  .talk span { display: none; }
+}
+@media (max-height: 480px) {
+  .chat[data-fresh="true"] .guide,
+  .prompts { display: none; }
+  .chat[data-fresh="true"] .form { margin-bottom: auto; }
+  .calls { margin-top: .9rem; }
+  .welcome { margin: auto 0 1rem; }
+}
+@media (max-height: 620px) and (max-width: 640px) {
+  .prompts button:last-child { display: none; }
+  .calls { margin-top: 1rem; }
 }
 @media (max-width: 480px) {
   /* A square shows the whole head and only trims the sides */

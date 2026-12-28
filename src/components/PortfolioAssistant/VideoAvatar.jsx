@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnamEvent, createClient } from "@anam-ai/js-sdk";
 import {
+  TbMessageCircle,
   TbMicrophone,
   TbMicrophoneOff,
   TbPhoneOff,
@@ -8,6 +9,7 @@ import {
   TbX,
 } from "react-icons/tb";
 import SkyBody from "../SkyBody";
+import Waves from "./Waves";
 import { spokenText } from "./spokenText";
 import styles from "./PortfolioAssistant.module.css";
 
@@ -78,7 +80,7 @@ function upsertTranscript(current, event) {
   return next;
 }
 
-export default function VideoAvatar({ onClose }) {
+export default function VideoAvatar({ onClose, onTalk, onText }) {
   const clientRef = useRef(null);
   const preparedAtRef = useRef(0);
   const transcriptRef = useRef(null);
@@ -329,6 +331,8 @@ export default function VideoAvatar({ onClose }) {
             {remainingMs === 0 ? "Limit reached" : isConnecting ? "Connecting" : status === "preparing" ? "Preparing" : needsPreparing ? "Try again" : "Start video"}
           </button>
         )}
+        <button className={styles.secondary} type="button" onClick={() => leaveVideo(onText)}><TbMessageCircle aria-hidden="true" /> Text</button>
+        <button className={styles.secondary} type="button" onClick={() => leaveVideo(onTalk)}><Waves /> Voice</button>
       </div>
       <p className={styles.allowance}>
         {Math.floor(remainingMs / 60000)}:{String(Math.floor(remainingMs / 1000) % 60).padStart(2, "0")} left today

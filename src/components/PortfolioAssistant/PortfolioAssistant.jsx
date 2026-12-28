@@ -13,6 +13,8 @@ import {
 import { call } from "../call";
 import SkyBody from "../SkyBody";
 import LiveCaption from "./LiveCaption";
+import Musing from "./Musing";
+import Waves from "./Waves";
 import { createSpokenWords, hasWords } from "./spokenWords";
 import { spokenText } from "./spokenText";
 import styles from "./PortfolioAssistant.module.css";
@@ -98,8 +100,11 @@ function PortfolioAssistantExperience({ request }) {
   const [sessionMode, setSessionMode] = useState(null);
   const [isAskingMic, setIsAskingMic] = useState(false);
   const micRequest = useRef(0);
+  const [callDue, setCallDue] = useState(false); // a call to start once the text session has closed
   const [voiceUsedMs, setVoiceUsedMs] = useState(readVoiceUsage);
   const inputRef = useRef(null);
+  const formRef = useRef(null);
+  const formWas = useRef(null); // where the question box stood before the first question
   const conversationRef = useRef(null);
   const voiceTranscriptRef = useRef(null);
   const answers = useRef(new Map()); // the spoken answers of this call, by event id
@@ -187,6 +192,7 @@ function PortfolioAssistantExperience({ request }) {
   const isConnected = conversation.status === "connected";
   const isConnecting = conversation.status === "connecting";
   const endSession = conversation.endSession;
+  const isFresh = !messages.some(({ role }) => role === "user"); // nothing asked yet
 
   // An answer to an older microphone prompt must not start a call the visitor has left
   const dropMicRequest = useCallback(() => {
@@ -196,7 +202,9 @@ function PortfolioAssistantExperience({ request }) {
 
   const startTextSession = useCallback((question = "") => {
     if (isConnected || isConnecting) return;
-    setMessages(opening(question));
+    // Asked again after a lost connection, it is already the last line
+    setMessages((current) => [...(current.at(-1)?.text === question ? current.slice(0, -1) : current), ...opening(question)]);
+    setQueued(question);
     setIsAwaitingResponse(Boolean(question));
     setGreeted(false);
     setLocalError("");
@@ -248,6 +256,7 @@ function PortfolioAssistantExperience({ request }) {
 
   const closeAssistant = useCallback(() => {
     endConversation();
+    setCallDue(false);
     setIsOpen(false);
     setLocalError("");
   }, [endConversation]);
@@ -262,7 +271,7 @@ function PortfolioAssistantExperience({ request }) {
     setIsOpen(true);
     setLocalError("");
     setVoiceUsedMs(readVoiceUsage());
-    if (view === "chat") window.setTimeout(startTextSession, 0, send ? question : "");
+    if (view === "chat" && send) window.setTimeout(startTextSession, 0, question);
     // Choosing to talk is the go-ahead, so the call starts by itself
     if (view === "voice") window.setTimeout(startVoiceSession, 0);
   };
@@ -275,16 +284,27 @@ function PortfolioAssistantExperience({ request }) {
   });
 
   const switchToChat = () => {
-    dropMicRequest();
+    // Hangs up as well, or the voice would go on behind the text
+    endConversation();
+    setCallDue(false);
+    setLocalError("");
     setAssistantView("chat");
-    if (!isConnected && !isConnecting) window.setTimeout(startTextSession, 0);
   };
 
   const switchToVoice = () => {
     setQueued("");
-    if (sessionMode === "text") endConversation();
+    setLocalError("");
     setAssistantView("voice");
+    if (sessionMode === "voice") return; // still on the call
+    endConversation();
+    setCallDue(true);
   };
+
+  useEffect(() => {
+    if (!callDue || isConnected || isConnecting) return;
+    setCallDue(false);
+    startVoiceSession();
+  });
 
   const switchToVideo = () => {
     setQueued("");
@@ -294,7 +314,15 @@ function PortfolioAssistantExperience({ request }) {
 
   const askQuestion = (question) => {
     const trimmedQuestion = question.trim();
-    if (!trimmedQuestion || !isConnected || isAwaitingResponse) return;
+    if (!trimmedQuestion || isConnecting || isAwaitingResponse) return;
+
+    formWas.current = formRef.current?.getBoundingClientRect().top ?? null;
+    if (!isConnected) {
+      // Nothing connects until there is something to ask
+      setInput("");
+      startTextSession(trimmedQuestion);
+      return;
+    }
 
     const localMessage = {
       role: "user",
@@ -334,36 +362,55 @@ function PortfolioAssistantExperience({ request }) {
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    // The page itself scrolls on the root, so that is what has to hold still behind the conversation
+    const { style } = document.documentElement;
+    const previousOverflow = style.overflow;
+    style.overflow = "hidden";
+    return () => { style.overflow = previousOverflow; };
   }, [isOpen]);
 
   // The sky clears for a call and stays quiet behind text
   useEffect(() => {
     if (!isOpen) return undefined;
-    document.documentElement.dataset.talking = assistantView;
+    document.documentElement.dataset.talking = assistantView === "chat" && isFresh ? "welcome" : assistantView;
     call.changed();
     return () => {
       delete document.documentElement.dataset.talking;
       call.changed();
     };
-  }, [isOpen, assistantView]);
+  }, [isOpen, assistantView, isFresh]);
+
+  // With the first question the box glides down from the middle to its place under the answers
+  useLayoutEffect(() => {
+    const from = formWas.current;
+    formWas.current = null;
+    if (isFresh || from === null || !formRef.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const moved = from - formRef.current.getBoundingClientRect().top;
+    formRef.current.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.22, 1, .36, 1)" });
+  }, [isFresh]);
 
   useEffect(() => {
-    if (assistantView === "chat" && isOpen && isConnected) inputRef.current?.focus();
+    // On a phone this would bring the keyboard up over the answer
+    if (assistantView === "chat" && isOpen && isConnected && matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
   }, [assistantView, isConnected, isOpen]);
 
   useEffect(() => {
     // A spoken answer scrolls by itself, word by word
-    const refs = messages.at(-1)?.spoken ? [conversationRef] : [conversationRef, voiceTranscriptRef];
-    refs.forEach((ref) => {
-      ref.current?.scrollTo({
-        top: ref.current.scrollHeight,
-        behavior: "smooth",
-      });
-    });
+    const captions = voiceTranscriptRef.current;
+    if (!messages.at(-1)?.spoken) captions?.scrollTo({ top: captions.scrollHeight, behavior: "smooth" });
   }, [messages, isAwaitingResponse]);
+
+  // In text, a new question goes straight to the top with room for its answer below, so nothing moves when that arrives
+  const turns = [];
+  messages.forEach((message) => {
+    if (message.role === "user") turns.push([message]);
+    else if (message.text) turns.at(-1)?.push(message);
+  });
+  const turnCount = turns.length;
+  useEffect(() => {
+    const chat = conversationRef.current;
+    if (turnCount > 1) chat?.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+  }, [turnCount]);
 
   const isVoiceConnected = isConnected && sessionMode === "voice";
   const remainingVoiceMs = Math.max(0, DAILY_VOICE_LIMIT_MS - voiceUsedMs);
@@ -458,7 +505,7 @@ function PortfolioAssistantExperience({ request }) {
     >
       {assistantView === "video" ? (
         <Suspense fallback={<p className={styles.loading}>Preparing video</p>}>
-          <VideoAvatar onClose={closeAssistant} />
+          <VideoAvatar onClose={closeAssistant} onTalk={switchToVoice} onText={switchToChat} />
         </Suspense>
       ) : assistantView === "voice" ? (
         <div className={styles.voice} data-voice={orbMode}>
@@ -498,7 +545,7 @@ function PortfolioAssistantExperience({ request }) {
               </>
             ) : (
               <button className={styles.start} type="button" onClick={startVoiceSession} disabled={isAskingMic || connectingVoice || isVoiceLimitReached}>
-                <TbMicrophone aria-hidden="true" />
+                <Waves />
                 {isVoiceLimitReached ? "Limit reached" : connectingVoice ? "Connecting" : "Start talking"}
               </button>
             )}
@@ -512,58 +559,85 @@ function PortfolioAssistantExperience({ request }) {
           <p className={styles.allowance}>{formatVoiceTime(remainingVoiceMs)} left today</p>
         </div>
       ) : (
-        <div className={styles.chat} data-voice={orbMode}>
+        <div className={styles.chat} data-fresh={isFresh}>
           <header className={styles.top}>
-            <p>{isConnected ? "AI chat. Answers may occasionally be wrong." : isConnecting ? "Connecting" : "Offline"}</p>
-            <button className={styles.secondary} type="button" onClick={switchToVoice}><TbMicrophone aria-hidden="true" /> Voice</button>
+            <p>AI chat. It can make mistakes.</p>
+            {!isFresh && <button className={styles.round} type="button" onClick={switchToVideo} aria-label="Video call" title="Video call"><TbVideo aria-hidden="true" /></button>}
             <button className={styles.round} type="button" onClick={closeAssistant} aria-label="Close"><TbX aria-hidden="true" /></button>
           </header>
 
-          <div className={styles.messages} ref={conversationRef} role="log" aria-label="Conversation">
-            {messages.map((message, index) => message.text && (
-              <p key={`${message.role}-${message.eventId ?? index}-${index}`} data-role={message.role}>
-                <span className={styles.srOnly}>{message.role === "user" ? "You: " : "Narendra: "}</span>
-                {message.text}
-              </p>
-            ))}
-            {messages.length > 0 && isConnected && !messages.some(({ role }) => role === "user") && (
-              <div className={styles.prompts}>
-                {quickPrompts.map((prompt) => (
-                  <button className={styles.secondary} type="button" onClick={() => askQuestion(prompt)} key={prompt}>{prompt}</button>
-                ))}
-              </div>
-            )}
-            {(isAwaitingResponse || (!messages.length && !localError)) && (
-              <div className={styles.waiting} role="status"><i /><span>{isAwaitingResponse ? "Thinking" : "Connecting"}</span></div>
-            )}
-            {localError && (
-              <div className={styles.error} role="alert">
-                <span>{localError}</span>
-                <button className={styles.secondary} type="button" onClick={() => startTextSession(queued)}>Try again</button>
-              </div>
-            )}
+          {/* The sun or moon also starts the call, as the button under it does */}
+          <div className={styles.guide} onClick={isFresh ? switchToVoice : undefined}>
+            <SkyBody mode={isAwaitingResponse ? "thinking" : "idle"} />
           </div>
 
-          <form className={styles.form} onSubmit={handleSubmit}>
+          {isFresh ? (
+            <div className={styles.welcome}>
+              <h2>Talk to AI me</h2>
+              <p>It’s my real voice, cloned. <span>Ask me anything.</span></p>
+              <div className={styles.calls}>
+                <button className={styles.start} type="button" onClick={switchToVoice}><Waves /> Start talking</button>
+                <button className={styles.secondary} type="button" onClick={switchToVideo}><TbVideo aria-hidden="true" /> Video call</button>
+              </div>
+            </div>
+          ) : (
+            <div className={styles.messages} ref={conversationRef} role="log" aria-label="Conversation" tabIndex={0}>
+              {turns.map((turn, index) => (
+                <div className={styles.turn} key={index}>
+                  {turn.map((message, part) => (
+                    <p key={part} data-role={message.role}>
+                      <span className={styles.srOnly}>{message.role === "user" ? "You: " : "Narendra: "}</span>
+                      {message.role === "user" ? message.text : <Unfolding text={message.text} />}
+                    </p>
+                  ))}
+                  {index === turnCount - 1 && isAwaitingResponse && !localError && <Musing />}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {localError && (
+            <div className={styles.problem} role="alert">
+              <span>{localError}</span>
+              <button className={styles.secondary} type="button" onClick={() => { setLocalError(""); if (messages.at(-1)?.role === "user") startTextSession(messages.at(-1).text); }}>Try again</button>
+            </div>
+          )}
+
+          <form className={styles.form} ref={formRef} onSubmit={handleSubmit}>
             <label className={styles.srOnly} htmlFor="portfolio-question">Ask a question</label>
             <input
               id="portfolio-question"
               ref={inputRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder={isConnected ? "Ask about my work" : "Connecting"}
+              placeholder={isFresh ? "Or type a question" : "Ask me more"}
               autoComplete="off"
-              disabled={!isConnected}
             />
-            <button className={styles.send} type="submit" disabled={!input.trim() || !isConnected || isAwaitingResponse} aria-label="Send message">
+            {!isFresh && <button className={styles.talk} type="button" onClick={switchToVoice} aria-label="Talk instead"><Waves /><span>Talk</span></button>}
+            <button className={styles.send} type="submit" disabled={!input.trim() || isConnecting || isAwaitingResponse} aria-label="Send message">
               <TbArrowUp aria-hidden="true" />
             </button>
           </form>
+
+          {isFresh && (
+            <div className={styles.prompts}>
+              {quickPrompts.map((prompt) => (
+                <button type="button" onClick={() => askQuestion(prompt)} key={prompt}>{prompt}</button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </AssistantDialog>,
     document.body,
   );
+}
+
+/** An answer that comes into view word by word. */
+function Unfolding({ text }) {
+  return text.split(/(\s+)/).map((part, index) => (part.trim()
+    ? <span className={styles.unfold} style={{ "--i": Math.min(index / 2, 60) }} key={index}>{part}</span>
+    : part));
 }
 
 function AssistantDialog({ label, view, onClose, children }) {

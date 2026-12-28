@@ -200,7 +200,10 @@ void main() {
   // but nothing is brighter than the words can stand on
   float light = dot(c, vec3(.3, .59, .11));
   vec3 calmed = tint[6] * mix(.68, 1.14, light * 1.55 / (light + .55)) + c * .05;
-  c = mix(c, calmed, reading);
+  // In a text chat the sun or moon stays lit in its corner
+  float fromBody = length(p - body.xy);
+  float kept = called * max(smoothstep(body.z * 1.04, body.z * .97, fromBody), .45 * exp(-max(0., fromBody - body.z) / body.z * 2.2));
+  c = mix(c, calmed, reading * (1. - kept));
   c += (hash(gl_FragCoord.xy + 9.) - .5) / 160.;
   color = vec4(c, 1.);
 }`;

@@ -46,7 +46,7 @@ export default function Contact({ onAsk, time, onTime, at, away, onArrive }) {
           </nav>
         </div>
       </div>
-      <SkyButton at={at} away={away} words={words} aside="Replies faster than my email." onClick={() => onAsk('voice')} />
+      <SkyButton at={at} away={away} words={words} aside="Replies faster than my email." onClick={() => onAsk('chat')} />
       <footer>
         <div>
           <p>Made with <TbHeartFilled className={styles.heart} role="img" aria-label="love" /> by</p>

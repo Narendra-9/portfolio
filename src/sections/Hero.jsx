@@ -36,7 +36,7 @@ export default function Hero({ onAsk, time, onTime, at, away }) {
           from the retrieval underneath to the interface on top, with tests to prove it.
         </h1>
       </div>
-      <SkyButton at={at} away={away || met} words={words} aside={asides[at]} onClick={() => onAsk('voice')} />
+      <SkyButton at={at} away={away || met} words={words} aside={asides[at]} onClick={() => onAsk('chat')} />
       <div ref={foot} className={styles.heroFoot}>
         <p>Currently at Endava</p>
         <TimeSwitch time={time} onChange={onTime} />
