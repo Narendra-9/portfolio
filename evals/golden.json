@@ -152,6 +152,7 @@
     {
       "id": "education",
       "topic": "Facts",
+      "push": true,
       "turns": [
         {
           "ask": "Where did you study?",
