@@ -44,8 +44,8 @@ export const projects = [
   {
     id: 'synthetic-data',
     label: 'Synthetic Data Studio',
-    badge: 'Enterprise AI product',
-    context: 'Enterprise AI product',
+    badge: 'AI test data generator',
+    context: 'AI test data generator',
     summary: 'Learns the rules of your data, then makes realistic data that follows them.',
     result: 'If its own code fails a test, it repairs it.',
     stack: ['React', 'FastAPI', 'PostgreSQL', 'Pandas', 'Agentic AI'],
@@ -170,8 +170,8 @@ export const career = [
     place: 'Endava, now',
     projects: [
       {
-        name: 'Natural language to SQL',
-        expects: 'Turns plain questions into the right query',
+        name: 'AI Companion',
+        expects: 'Answers business questions in plain words, using natural language to SQL',
         steps: [
           ['ask', 'Takes a question in plain words.'],
           ['write', 'An AI agent turns it into SQL.'],
@@ -212,7 +212,7 @@ export const anchor = (name) => name.toLowerCase().replaceAll(' ', '-');
 export const tools = {
   Python: { does: 'What I write most of my AI and data work in.' },
   Java: { does: 'For backend services that have to be steady.' },
-  LangGraph: { does: 'Lets an agent plan its steps, and try again when one fails.', used: ['Natural language to SQL'] },
+  LangGraph: { does: 'Lets an agent plan its steps, and try again when one fails.', used: ['AI Companion'] },
   MCP: { does: 'A standard way for AI tools to reach real data.', used: ['AI FinOps platform'] },
   pgvector: { does: 'Searches by meaning, right inside the database.', used: ['Product Match AI'] },
   Reranking: { does: 'Takes a rough list of results and moves the best to the top.', used: ['Product Match AI'] },
