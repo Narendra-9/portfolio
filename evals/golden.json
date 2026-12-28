@@ -16,7 +16,8 @@
           "must": [
             "travel",
             "rid(e|es|ing)",
-            "game"
+            "game",
+            "Kerala|Classic 350|GTA|Red Dead"
           ]
         }
       ]
@@ -200,6 +201,16 @@
           "must": [
             "five|\\b5\\b"
           ]
+        },
+        {
+          "ask": "Did you win?",
+          "must": [
+            "first place|didn't win",
+            "top six|community vote"
+          ],
+          "never": [
+            "^yes"
+          ]
         }
       ]
     },
@@ -265,7 +276,8 @@
           "must": [
             "travel",
             "rid(e|es|ing)",
-            "game"
+            "game",
+            "Kerala|Classic 350|GTA|Red Dead"
           ]
         },
         {
