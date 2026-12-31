@@ -2,22 +2,22 @@
 // so the sun travels, the moon rises and colours shift instead of cutting between pictures.
 const skies = {
   morning: {
-    high: [.155, .215, .275], middle: [.36, .42, .45], warm: [.78, .56, .42], ember: [.96, .69, .45], cloud: [.8, .7, .62], forest: [.051, .063, .059], wash: [.335, .264, .218],
+    high: [.155, .215, .275], middle: [.36, .42, .45], warm: [.78, .56, .42], ember: [.96, .69, .45], cloud: [.8, .7, .62], forest: [.051, .063, .059],
     sunX: .22, sunY: .47, glow: .5, disc: 1, sunSize: .042, moonY: .1, stars: 0, veil: .62, cumulus: 0, shade: 0, lamps: 0,
     flock: 1, soaring: 0, meteors: 0,
   },
   afternoon: {
-    high: [.13, .34, .55], middle: [.25, .47, .63], warm: [.6, .73, .76], ember: [1, .9, .7], cloud: [.99, .98, .95], forest: [.09, .17, .09], wash: [.12, .288, .322],
+    high: [.13, .34, .55], middle: [.25, .47, .63], warm: [.6, .73, .76], ember: [1, .9, .7], cloud: [.99, .98, .95], forest: [.09, .17, .09],
     sunX: .31, sunY: .8, glow: .12, disc: 0, sunSize: .03, moonY: .1, stars: 0, veil: 0, cumulus: 1, shade: .3, lamps: 0,
     flock: 0, soaring: 1, meteors: 0,
   },
   evening: {
-    high: [.115, .105, .2], middle: [.36, .25, .36], warm: [.79, .40, .31], ember: [1, .52, .28], cloud: [.75, .42, .42], forest: [.05, .046, .06], wash: [.37, .228, .318],
+    high: [.115, .105, .2], middle: [.36, .25, .36], warm: [.79, .40, .31], ember: [1, .52, .28], cloud: [.75, .42, .42], forest: [.05, .046, .06],
     sunX: .23, sunY: .435, glow: .6, disc: 1, sunSize: .05, moonY: .1, stars: .22, veil: .8, cumulus: 0, shade: .1, lamps: .8,
     flock: .85, soaring: 0, meteors: 0,
   },
   night: {
-    high: [.03, .042, .066], middle: [.06, .09, .132], warm: [.15, .18, .235], ember: [.19, .18, .19], cloud: [.1, .12, .16], forest: [.04, .05, .055], wash: [.185, .248, .385],
+    high: [.03, .042, .066], middle: [.06, .09, .132], warm: [.15, .18, .235], ember: [.19, .18, .19], cloud: [.1, .12, .16], forest: [.04, .05, .055],
     sunX: .2, sunY: .37, glow: .2, disc: 0, sunSize: .05, moonY: .8, stars: 1, veil: .3, cumulus: 0, shade: 0, lamps: 1,
     flock: 0, soaring: 0, meteors: 1,
   },
@@ -28,7 +28,7 @@ export const LOWER = .31;
 // and further in from the edge, so the words beneath them fit
 export const INSET = .21;
 
-const colours = ['high', 'middle', 'warm', 'ember', 'cloud', 'forest', 'wash'];
+const colours = ['high', 'middle', 'warm', 'ember', 'cloud', 'forest'];
 const amounts = ['sunX', 'sunY', 'glow', 'disc', 'sunSize', 'moonY', 'stars', 'veil', 'cumulus', 'shade', 'lamps'];
 const life = ['flock', 'soaring', 'meteors'];
 

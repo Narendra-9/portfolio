@@ -18,7 +18,7 @@
   mix-blend-mode: overlay;
   animation: grain .7s steps(1) infinite;
 }
-.veil { position: absolute; inset: 0; background: var(--veil); opacity: var(--depth, 0); }
+.veil { position: absolute; inset: 0; background: rgb(10 14 16 / 55%); opacity: var(--depth, 0); }
 @keyframes grain {
   0% { transform: translate(0, 0); }
   20% { transform: translate(-37px, 24px); }

@@ -16,7 +16,7 @@ const smooth = (value) => value * value * (3 - 2 * value);
 const fragment = `#version 300 es
 precision highp float;
 uniform vec2 size; uniform float time; uniform float shift; uniform float lean;
-uniform vec3 tint[7]; uniform float reading; uniform float amount[11];
+uniform vec3 tint[6]; uniform float reading; uniform float amount[11];
 // During a call: centre, radius, and how far the sun or moon has moved there
 uniform vec4 body; uniform float level;
 out vec4 color;
@@ -55,12 +55,15 @@ void main() {
   float t = (uv.y - line) / (1. - line);
   vec3 sky = mix(warm, middle, smoothstep(-.05, .42, t));
   sky = mix(sky, high, smoothstep(.30, 1., t));
+  vec3 air = sky; // before the sun and the clouds
 
   float called = body.w, lower = aspect < 1. ? ${LOWER} : 0., inset = aspect < 1. ? ${INSET} : 1.;
+  // The midday sun, its clouds and the moon dim behind text, unless they are up for a conversation
+  float hush = 1. - .9 * reading * (1. - called);
   vec2 sun = mix(vec2(aspect * min(amount[0], inset), amount[1] - lower * cumulus), body.xy, called);
   float sunSize = mix(amount[4], body.z, called);
   float reach = length((p - sun) * vec2(.62, 1.35));
-  sky += ember * exp(-reach * 5.2) * glow;
+  sky += ember * exp(-reach * 5.2) * glow * mix(1., hush, cumulus);
 
   // Stars sit behind the clouds and the moon
   if (stars > .01) {
@@ -90,7 +93,7 @@ void main() {
   float marks = smoothstep(.38, .72, fbm(face * 1.6 + 13.) + (fbm(face * 7. + 4.) - .5) * .22 * called);
   float limb = smoothstep(1.91, .52, length(face - vec2(-.35, .23)));
   sky += vec3(.32, .39, .5) * (exp(-moonFar * 9.) * .42 + exp(-moonFar * 38.) * .35) * stars;
-  sky = mix(sky, vec3(.93, .92, .87) * (.42 + .56 * limb) * (1. - .2 * marks), moonDisc * smoothstep(.15, .6, stars));
+  sky = mix(sky, vec3(.93, .92, .87) * (.42 + .56 * limb) * (1. - .2 * marks), moonDisc * smoothstep(.15, .6, stars) * hush);
 
   float sunFar = length(p - sun);
   vec3 blaze = mix(ember, vec3(1., .97, .88), .55);
@@ -105,7 +108,7 @@ void main() {
   sky = mix(sky, lit, bands * veil);
 
   // Midday sun: a soft glare with no edge
-  sky = mix(sky, vec3(1., .97, .89), min(1., exp(-max(0., sunFar - sunSize * called) * 27.) * mix(1.9, .5, called) + exp(-sunFar * 5.) * .1) * cumulus);
+  sky = mix(sky, vec3(1., .97, .89), min(1., exp(-max(0., sunFar - sunSize * called) * 27.) * mix(1.9, .5, called) + exp(-sunFar * 5.) * .1) * cumulus * hush);
 
   // Fair-weather clouds, larger overhead and smaller towards the horizon
   if (cumulus > .01 && t > 0.) {
@@ -118,7 +121,7 @@ void main() {
     vec3 puffy = mix(vec3(.62, .73, .82), cloudTint, smoothstep(-.10, .10, puff - above));
     // Thinner over the words
     float open = aspect < 1. ? .3 : mix(.16, 1., smoothstep(.02, .24, p.x / aspect));
-    sky = mix(sky, puffy, cover * cumulus * open * .94);
+    sky = mix(sky, puffy, cover * cumulus * open * .94 * mix(.2, 1., hush));
   }
 
   float shown = 0.;
@@ -196,10 +199,17 @@ void main() {
   c *= 1. - amount[9] * (1. - called) * (aspect < 1. ? smoothstep(.06, .22, sunFar) : 1.) * smoothstep(.62, .1, abs(uv.y - (aspect < 1. ? .74 : .58))) * (aspect < 1. ? 1. : smoothstep(.78, .3, uv.x));
   c = mix(ground, c, smoothstep(0., .17, uv.y));
   c *= 1. - .26 * smoothstep(.45, 1.2, length((uv - vec2(.5, .55)) * vec2(1., .9)));
-  // Behind text the scene settles into the colour of the hour: every ridge still shows,
-  // but nothing is brighter than the words can stand on
+  // Behind text every part of the scene keeps its own colour. Only what is too bright
+  // for the words to stand on is turned down. White clouds and the sun would go brown, so
+  // they take the colour of the sky around them
   float light = dot(c, vec3(.3, .59, .11));
-  vec3 calmed = tint[6] * mix(.68, 1.14, light * 1.55 / (light + .55)) + c * .05;
+  float over = max(0., light - .2);
+  float peak = max(c.r, max(c.g, c.b));
+  float white = smoothstep(.05, .3, over) * (1. - smoothstep(.16, .42, (peak - min(c.r, min(c.g, c.b))) / max(peak, .001)));
+  air = mix(air, middle, .65); // a pale horizon looks brown once it is turned down
+  vec3 own = mix(c / max(light, .001), air / dot(air, vec3(.3, .59, .11)), white);
+  own = max(mix(vec3(1.), own, 1.3), 0.);
+  vec3 calmed = own * (light - over + .125 * (1. - exp(-over / .125)));
   // In a text chat the sun or moon stays lit in its corner
   float fromBody = length(p - body.xy);
   float kept = called * max(smoothstep(body.z * 1.04, body.z * .97, fromBody), .45 * exp(-max(0., fromBody - body.z) / body.z * 2.2));
@@ -425,7 +435,7 @@ export default function Scene({ time, birds = 0, onSky }) {
       cancelAnimationFrame(frame);
       if (still.matches) { paint(0); fly(0, 0); } else if (visible) frame = requestAnimationFrame(loop);
     };
-    // Open at the top and the end of the page, veiled while there is text to read
+    // Full brightness at the top and the end of the page, softened while there is text to read
     const ending = document.getElementById('contact');
     const measure = () => {
       const leave = Math.min(1, Math.max(0, window.scrollY / height - .08) / .62);
