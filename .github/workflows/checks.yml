@@ -2,9 +2,7 @@ name: Checks
 
 on:
   push:
-  schedule:
-    - cron: '30 3 * * 1' # Mondays, 9:00 in Bengaluru
-  workflow_dispatch: # by hand, after a change to the AI
+  workflow_dispatch: # by hand, when every question should be asked
 
 permissions:
   contents: read
