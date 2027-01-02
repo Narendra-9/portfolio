@@ -1,10 +1,13 @@
-// The ones with a demo in `sections/Work/demos` go on the stage, and the rest are listed below it.
+// The ones with a demo in `sections/Work/demos` open into a page of their own, and the rest are listed below them.
+// `proof` goes under the project's name, and `headline` at the top of its page.
 // `story` is the case study under the demo: [what the part is called, the main point if there is one, the text]. Every number in it comes from the project's own repository.
 export const projects = [
   {
     id: 'agent-reliability',
     label: 'Agent Reliability Lab',
     badge: 'AI support agent',
+    proof: '92% of test conversations handled correctly',
+    headline: 'An AI you can trust with a refund.',
     pitch: 'Lets AI resolve customer requests from start to finish, within strictly enforced limits.',
     story: [
       ['The problem', 'Support teams are buried in routine requests.', 'Refunds, cancellations and address changes take up their day while customers wait. AI could take that work on, but one wrong refund costs money, and one leaked detail costs trust.'],
@@ -43,6 +46,8 @@ export const projects = [
     id: 'ai-evaluator',
     label: 'AI Evaluator',
     badge: 'Second place, 2025',
+    proof: 'Second place in 2025',
+    headline: 'Every mark comes with a reason.',
     pitch: 'Reviews a whole coding project against a manager’s own rubric, and explains every mark.',
     story: [
       ['The problem', 'Reviewing code by hand is slow, and it isn’t always fair.', 'Marking a batch of coding assignments can take days, and two reviewers can score the same work differently. People wait for feedback, then can’t always see why they got the mark.'],
@@ -67,6 +72,9 @@ export const projects = [
     id: 'workforce-compass',
     label: 'Workforce Compass',
     badge: 'Top six of 52 teams',
+    team: true,
+    proof: 'Top six of 52 teams at the Codex Hackathon',
+    headline: 'Know the team before you say yes.',
     pitch: 'Finds the right team for new work, before a company says yes to it.',
     story: [
       ['The problem', 'Companies promise work before they know who can do it.', 'One person wants to say yes to the client, another knows who is free, and a third has to deliver it. Each of them sees only part of the picture, so the gaps show up too late.'],
@@ -96,6 +104,8 @@ export const projects = [
     id: 'brick-kiln',
     label: 'Brick Kiln Watch',
     badge: 'Satellite computer vision',
+    proof: '82% of kilns found, in a region it had never seen',
+    headline: 'It finds 4 out of 5 kilns.',
     pitch: 'Finds brick kilns from space, so the people who check pollution know where to look.',
     story: [
       ['The problem', 'You can’t check a kiln you don’t know about.', 'Brick kilns are a major source of air pollution in South Asia, and many stand close to homes and schools. They’re spread over huge areas, so finding them on foot is slow.'],
@@ -121,6 +131,8 @@ export const projects = [
     id: 'synthetic-data',
     label: 'Synthetic Data Studio',
     badge: 'Agentic data generation',
+    proof: 'AI thinks once, then code makes every row',
+    headline: 'Test data that follows your rules.',
     pitch: 'You set the rules. AI builds the generator. The generator makes the data, at scale.',
     story: [
       ['The problem', 'Making test data is easy. Making it at scale is not.', 'Fifty good rows by hand is no problem. Hundreds of thousands, across linked tables where every date and business rule still holds, is close to impossible. And copying the real database puts private details at risk.'],
@@ -154,6 +166,8 @@ export const projects = [
     id: 'portfolio',
     label: 'Talking portfolio',
     badge: 'This site',
+    proof: 'In my voice, by chat, call or video',
+    headline: 'Ask it what you’d ask me.',
     pitch: 'A portfolio you can talk to. It answers in my voice, from my real work.',
     story: [
       ['The problem', 'A resume can’t answer a follow-up question.', 'People decide from one page in a few minutes, and what they really want to ask never gets asked. An ordinary chatbot doesn’t fix that, because it can make things up about me.'],
@@ -182,6 +196,7 @@ export const projects = [
     pitch: 'Parking made simple for drivers, and measurable for the people who run it.',
     summary: 'Drivers search by area or pincode, book a spot and see what they’ve spent. Administrators set prices, manage every lot, and see which ones fill up and what they earn.',
     stack: ['Flask', 'SQLAlchemy', 'SQLite', 'Bootstrap', 'Chart.js'],
+    question: 'Tell me about QuickPark. What problem does it solve?',
     code: 'https://github.com/Narendra-9/vehicle-parking-app',
     live: 'https://vehicle-parking-app-o6jm.onrender.com',
   },
@@ -192,6 +207,7 @@ export const projects = [
     pitch: 'A full shopping platform, for the customer and the team behind the store.',
     summary: 'Customers browse, review, save a wishlist, check out with a saved card or UPI, and get an email when a sold-out product is back. The team runs products, orders and delivery areas, and watches sales, failed payments and low stock on one dashboard.',
     stack: ['React', 'Java 17', 'Spring Boot', 'SQL Server', 'WebSockets'],
+    question: 'Tell me about Fitness Gear Store. What problem does it solve?',
     code: 'https://github.com/Narendra-9/project',
   },
   {
@@ -201,6 +217,7 @@ export const projects = [
     pitch: 'The whole college admission journey in one place, from entrance exam to seat.',
     summary: 'Students apply, get a hall ticket, take the exam and receive a rank card. Then they list the colleges they want, and seats are allotted by rank and preference, following category rules.',
     stack: ['JavaScript', 'Java', 'SQL Server', 'Figma'],
+    question: 'Tell me about FakeCET. What problem does it solve?',
     code: 'https://github.com/Narendra-9/fakecet-portal',
     live: 'https://narendra-9.github.io/fakecet-portal/',
   },

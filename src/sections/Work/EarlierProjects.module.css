@@ -2,11 +2,11 @@
 .intro { margin-bottom: 1.25rem; }
 .list small { display: block; margin-top: .15rem; color: var(--soft); font-size: .88rem; font-weight: 400; }
 .list strong { display: block; margin-bottom: .2rem; color: #fff; font-size: 1.08rem; font-weight: 500; text-wrap: balance; }
-.list > li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 5.5rem; gap: 2.5rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
+.list > li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 7.5rem; gap: 2.5rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
 .list h4 { margin: 0; font-size: 1rem; font-weight: 500; }
-.links { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; white-space: nowrap; }
+.links { display: flex; flex-direction: column; align-items: flex-end; gap: .55rem; white-space: nowrap; }
 
 @media (max-width: 800px) {
   .list > li { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-  .links { flex-direction: row; gap: 1.25rem; margin-top: .4rem; }
+  .links { flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: .6rem 1.25rem; margin-top: .6rem; }
 }

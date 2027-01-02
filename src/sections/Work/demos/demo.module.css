@@ -3,7 +3,7 @@
 .demo:has(.view) { grid-template-rows: auto; }
 .title { display: flex; justify-content: space-between; gap: 1rem; color: var(--soft); font-size: .88rem; }
 .demo button { color: inherit; font: inherit; cursor: pointer; }
-.choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choices { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; }
 .choices button { min-height: 38px; padding: .4rem .95rem; border: 1px solid rgb(235 232 225 / 24%); border-radius: 99px; background: none; font-size: .9rem; text-align: left; transition: background .2s, border-color .2s; }
 .choices button:hover { border-color: var(--accent); background: rgb(235 232 225 / 6%); }
 .choices [aria-pressed="true"] { border-color: var(--accent); color: #fff; background: color-mix(in srgb, var(--accent) 16%, transparent); }

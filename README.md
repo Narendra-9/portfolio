@@ -45,6 +45,7 @@ src/
     controls/   the sun or moon button and the time switch
   sections/     one folder for each part of the page
     Work/demos/ the small example inside each project
+    Work/pictures/ the screen shown beside its name
   components/   used by more than one part: the header and the ask button
   data/         the words: projects, career, skills, awards and links
   lib/          small helpers
@@ -59,7 +60,7 @@ A component sits next to its own styles and helpers. Something moves to `compone
 ## Change something
 
 - **Text on the page:** `src/data`. The text in About is in `src/sections/About`.
-- **A project with an example:** add it to `src/data/projects.js`, then its example to `src/sections/Work/demos`, listed in `demos.js` under the same id. Without an example it goes under "Earlier projects".
+- **A project with an example:** add it to `src/data/projects.js`, then its example to `src/sections/Work/demos` and its picture to `src/sections/Work/pictures`, listed in `demos.js` and `pictures.js` under the same id. Without an example it goes under "Earlier projects".
 - **What the AI knows:** that lives in ElevenLabs, not in this repository.
 
 ## Keys

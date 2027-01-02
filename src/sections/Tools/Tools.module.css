@@ -1,27 +1,28 @@
-.story { display: grid; gap: 1.1rem; max-width: 58rem; color: var(--soft); font-size: 1.6rem; line-height: 1.6; letter-spacing: -.01em; }
-.story p { text-wrap: pretty; }
+.story { max-width: 58rem; }
+.story > p:not(.note) { color: var(--soft); font-size: 1.6rem; line-height: 1.6; letter-spacing: -.01em; text-wrap: pretty; }
+.story > p + p:not(.note) { margin-top: 1.1rem; }
 .story button { display: inline; padding: 0; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); color: #fff; background: none; font: inherit; font-weight: 500; line-height: 1.15; letter-spacing: inherit; cursor: pointer; transition: color .2s, border-color .2s; }
 .story button:hover { border-color: var(--accent); }
 .story [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 
-.note { min-height: 3.4em; margin-top: 1.9rem; }
+/* As tall as the longest note, so that nothing below moves when another is picked */
+.note { min-height: 3.4em; margin-top: 1.1rem; text-wrap: pretty; }
 .note > span { animation: change .35s ease-out; }
-.note strong { margin-right: .35rem; color: var(--accent); font-weight: 500; }
+.note strong { margin-right: .5rem; color: var(--accent); font-weight: 500; }
 @keyframes change { from { opacity: 0; } }
 
-.all { margin-top: .75rem; border-block: 1px solid var(--line); }
-.all summary { display: flex; align-items: center; justify-content: space-between; padding: .95rem 0; cursor: pointer; list-style: none; }
-.all summary::-webkit-details-marker { display: none; }
-.all summary:hover svg { color: var(--text); }
-.all svg { color: var(--soft); transition: transform .25s, color .2s; }
-.all[open] svg { transform: rotate(180deg); }
-.all dl { padding-bottom: .5rem; }
-.all dl > div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+.title { margin-top: 3rem; padding-bottom: .9rem; }
+.all > div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem; padding: .8rem 0; border-top: 1px solid var(--line); }
 .all dt { color: var(--soft); }
 
+@media (max-width: 1000px) {
+  .note { min-height: 5.1em; }
+}
 @media (max-width: 640px) {
-  .story { font-size: 1.24rem; line-height: 1.7; }
-  .note { min-height: 8.5em; margin-top: 1.4rem; }
-  .all { margin-top: .75rem; }
-  .all dl > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .story > p:not(.note) { font-size: 1.24rem; line-height: 1.7; }
+  /* Long enough here to push the answer off the screen, so once a tool is picked it waits at the bottom */
+  .note { min-height: 0; padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .story[data-picked="true"] .note { position: sticky; bottom: max(.75rem, env(safe-area-inset-bottom)); }
+  .title { margin-top: 2rem; }
+  .all > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
 }

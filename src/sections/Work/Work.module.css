@@ -1,41 +1,36 @@
-.stage { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: 2.5rem; }
+/* The heading, the names and the picture fit on one screen */
+:global(#work) { scroll-margin-top: -9.5rem; }
+:global(#work) > h2 { margin-bottom: 1.1rem; }
 
-.names { display: grid; gap: .3rem; }
-.names button { padding: .8rem 1rem .85rem; border: 0; border-radius: 12px; color: var(--soft); background: none; font-size: 1.06rem; line-height: 1.35; text-align: left; cursor: pointer; transition: background .3s, color .3s; }
-.names small { display: block; font-size: .86rem; font-weight: 400; }
-.names button:hover { color: var(--text); background: rgb(235 232 225 / 5%); }
-.names [aria-selected="true"] { color: #fff; background: rgb(235 232 225 / 10%); font-weight: 600; }
+.picture { position: relative; overflow: hidden; border: 7px solid var(--frame); border-radius: 18px; background: var(--frame); cursor: pointer; }
+.picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 
-.panel { min-width: 0; animation: show .5s ease-out; }
-.panel[hidden] { display: none; }
-@keyframes show { from { opacity: 0; } }
-.panel h3 { max-width: 30em; margin-bottom: 1.5rem; font-size: 1.45rem; text-wrap: balance; }
-.panel > p { font-size: .94rem; }
-.story { margin: 1.5rem 0 1.25rem; }
-.story div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
-.story dt { color: var(--accent); font-weight: 500; }
-.story dd { text-wrap: pretty; }
-.story strong { display: block; margin-bottom: .2rem; color: #fff; font-size: 1.08rem; font-weight: 500; }
-.story div:last-child dd:not(:has(strong)) { color: #fff; font-weight: 500; }
-.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .6rem 1.25rem; margin-top: 1.25rem; }
+.names { position: relative; min-height: 25rem; }
+.names li { width: 21.5rem; }
+.names button { display: block; width: 100%; padding: .66rem 0; border: 0; border-radius: 8px; color: inherit; background: none; text-align: left; cursor: pointer; }
+.names b { display: flex; align-items: center; gap: .5rem; font-size: 2.1rem; font-weight: 500; line-height: 1.1; letter-spacing: -.03em; white-space: nowrap; transition: color .3s; }
+.names svg { width: 24px; height: 24px; flex: none; color: var(--accent); stroke-width: 1.75; }
+.names span { display: grid; align-items: end; color: var(--soft); font-size: .95rem; }
 
-/* The names stay in view next to a long story */
-@media (min-width: 901px) { .names { position: sticky; top: 6.5rem; } }
-
-@media (max-width: 900px) {
-  .stage { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .names { grid-template-columns: 1fr 1fr; }
-  .names button:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .names button { padding: .65rem .8rem .7rem; font-size: 1rem; }
-  .names small { font-size: .82rem; }
+/* The names on the left, and the picture of the current one beside them */
+@media (min-width: 1001px) {
+  .names [data-current="false"] b { color: rgb(235 232 225 / 62%); }
+  .names svg { opacity: 0; translate: -8px; transition: opacity .3s, translate .45s cubic-bezier(.22, 1, .36, 1); }
+  .names [data-current="true"] svg { opacity: 1; translate: 0; }
+  .names span { overflow: hidden; height: 0; white-space: nowrap; opacity: 0; transition: height .45s cubic-bezier(.22, 1, .36, 1), opacity .3s; }
+  .names [data-current="true"] span { height: 1.9rem; opacity: 1; }
+  /* A new picture fades in over the last one, which stays until it is covered */
+  .names .picture { position: absolute; top: 0; right: 0; left: 22.5rem; aspect-ratio: 1.68; visibility: hidden; opacity: 0; transition: opacity 0s .4s, visibility 0s .4s; }
+  .names [data-current="true"] .picture { z-index: 1; visibility: visible; opacity: 1; transition: opacity .4s; }
 }
 
-@media (max-width: 640px) {
-  .panel h3 { font-size: 1.25rem; }
-  .story div { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+/* One under the other, each with its picture */
+@media (max-width: 1000px) {
+  .names { display: grid; min-height: 0; gap: 2.2rem; }
+  .names li { display: flex; width: auto; flex-direction: column-reverse; gap: .8rem; }
+  .names .picture { aspect-ratio: 1.68; }
+  .names button { padding: 0; }
+  .names b { justify-content: space-between; font-size: 1.5rem; }
 }
-
-@media (max-width: 480px) {
-  .actions { display: grid; grid-template-columns: 1fr auto; justify-items: end; }
-  .actions :is(button, a:only-of-type) { grid-column: 1 / -1; }
-}
+@media (max-width: 800px) { :global(#work) { scroll-margin-top: -6.4rem; } }
+@media (max-width: 640px) { .names .picture { border-width: 5px; } }

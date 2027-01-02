@@ -91,7 +91,6 @@
 .controls button:active { transform: scale(.97); }
 .controls svg,
 .calls svg,
-.talk svg,
 .top svg { width: 1.2em; height: 1.2em; }
 
 .round {
@@ -108,6 +107,12 @@
   cursor: pointer;
 }
 .round:hover { background: rgb(255 255 255 / 24%); }
+
+/* What an icon does, in the words that screen readers get. Under it, or over it in the question box. */
+.tip { position: relative; }
+.tip::after { content: attr(aria-label) / ""; position: absolute; z-index: 1; top: calc(100% + .6rem); left: 50%; padding: .3rem .7rem; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: var(--panel); font-size: .85rem; font-weight: 500; line-height: 1.5; white-space: nowrap; opacity: 0; transform: translate(-50%, -4px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.form .tip::after { top: auto; bottom: calc(100% + .9rem); transform: translate(-50%, 4px); }
+@media (hover: hover) { .dialog .tip:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(-50%, 0); } }
 
 .allowance { margin-top: .9rem; color: var(--soft); font-size: .875rem; }
 .error { max-width: 34rem; margin-top: .75rem; color: #ffb9b3; text-align: center; }
@@ -163,8 +168,9 @@
 .form input { min-width: 0; flex: 1; padding: .6rem .6rem .6rem 1.25rem; border: 0; outline: none; color: #fff; background: none; font-size: 1.0625rem; }
 .form input::placeholder { color: var(--soft); opacity: 1; }
 .send { display: grid; width: 46px; height: 46px; flex: none; place-items: center; border: 0; border-radius: 50%; font-size: 1.25rem; cursor: pointer; transition: background .25s, color .25s, transform .2s; }
-.talk { display: inline-flex; min-height: 46px; flex: none; align-items: center; gap: .45rem; padding: 0 1.05rem; border: 0; border-radius: 99px; color: var(--text); background: rgb(255 255 255 / 12%); font-size: .95rem; font-weight: 500; cursor: pointer; transition: background .25s; }
-.talk:hover { background: rgb(255 255 255 / 22%); }
+.talk { display: grid; width: 46px; height: 46px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--soft); background: none; cursor: pointer; transition: color .25s; }
+.talk svg { width: 1.4rem; height: 1.4rem; }
+.talk:hover { color: #fff; }
 .send { color: var(--ground); background: var(--text); }
 .dialog .send:disabled { color: var(--soft); background: rgb(255 255 255 / 10%); opacity: 1; }
 .send:active { transform: scale(.94); }
@@ -211,8 +217,7 @@
   .form { gap: 0; }
   .form input { padding: .6rem 0 .6rem 1rem; font-size: 1rem; }
   .calls button { gap: .4rem; padding-inline: .8rem; font-size: .95rem; }
-  .talk { width: 46px; justify-content: center; padding: 0; margin-right: .3rem; }
-  .talk span { display: none; }
+  .talk { margin-right: .3rem; }
 }
 @media (max-height: 480px) {
   .chat[data-fresh="true"] .guide,

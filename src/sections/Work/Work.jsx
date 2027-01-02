@@ -1,83 +1,84 @@
-import { useRef, useState } from 'react';
-import AskButton from '../../components/AskButton/AskButton';
+import { useEffect, useRef, useState } from 'react';
+import { TbArrowRight } from 'react-icons/tb';
 import { projects } from '../../data/projects';
 import { anchor } from '../../lib/anchor';
-import { tabAfter } from '../../lib/tabKeys';
 import shared from '../../styles/shared.module.css';
-import Decisions from './Decisions';
 import EarlierProjects from './EarlierProjects';
-import ProjectLinks from './ProjectLinks';
-import Skills from './Skills';
+import ProjectPage from './ProjectPage';
 import { demos } from './demos/demos';
+import { pictures } from './pictures/pictures';
 import styles from './Work.module.css';
 
 const featured = projects.filter(({ id }) => demos[id]);
 const earlier = projects.filter(({ id }) => !demos[id]);
 
-// The project in the address, if there is one
-const linked = () => Math.max(0, featured.findIndex(({ label }) => `#${anchor(label)}` === location.hash));
+const address = (i) => `#${anchor(featured[i].label)}`;
+// The project in the address, or -1
+const linked = () => featured.findIndex((_, i) => address(i) === location.hash);
+const pictureOf = (i) => document.querySelector(`[data-picture="${featured[i].id}"]`);
 
-/** The projects with a demo share one stage. */
+/** The projects with a demo each open into a page of their own. The address says which one is open, so Back closes it and it can be shared. */
 export default function Work({ onAsk }) {
-  const [current, setCurrent] = useState(linked);
-  const stage = useRef(null);
+  const [current, setCurrent] = useState(() => Math.max(0, linked()));
+  // { at, from, closing }. `from` is where its picture was, when that was on screen to grow from.
+  const [open, setOpen] = useState(() => (linked() === -1 ? null : { at: linked(), from: null }));
+  const isLeaving = useRef(false); // from asking to close until the next opening, so that it only ever goes back once
 
-  // Picked from far down a long story, the next one should start at its top
-  const choose = (next) => {
-    const panel = document.getElementById(`${featured[current].id}-panel`);
-    if (panel.getBoundingClientRect().top < 0) stage.current.scrollIntoView({ behavior: 'instant' });
-    setCurrent(next);
+  useEffect(() => {
+    const follow = () => {
+      const at = linked();
+      if (at !== -1) {
+        isLeaving.current = false;
+        setCurrent(at);
+      }
+      setOpen((now) => (at === -1 ? now && { ...now, closing: true } : now ?? { at, from: null }));
+    };
+    window.addEventListener('hashchange', follow);
+    return () => window.removeEventListener('hashchange', follow);
+  }, []);
+
+  const show = (at) => {
+    isLeaving.current = false;
+    history.pushState({ project: true }, '', address(at));
+    setCurrent(at);
+    setOpen({ at, from: pictureOf(at).getBoundingClientRect() });
   };
 
-  const move = (event) => {
-    const next = tabAfter(event, current, featured.length);
-    if (next === null) return;
-    choose(next);
-    event.currentTarget.children[next].focus({ preventScroll: true });
+  const next = () => {
+    const at = (open.at + 1) % featured.length;
+    history.replaceState(history.state, '', address(at));
+    setCurrent(at);
+    setOpen({ at, from: null });
+  };
+
+  const close = () => {
+    if (open.closing || isLeaving.current) return;
+    isLeaving.current = true;
+    setOpen({ ...open, closing: true });
+    if (history.state?.project) history.back();
+    else {
+      // It was opened by a link, so there is nothing of this section to go back to
+      history.replaceState(null, '', '#work');
+      pictureOf(open.at).scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
   };
 
   return (
     <section className={shared.section} id="work" aria-labelledby="work-title">
-      <h2 id="work-title">Work</h2>
-      <div className={styles.stage} ref={stage}>
-        <div className={styles.names} role="tablist" aria-label="Projects" onKeyDown={move}>
-          {featured.map(({ id, label, badge }, i) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={anchor(label)}
-              aria-selected={i === current}
-              aria-controls={`${id}-panel`}
-              tabIndex={i === current ? 0 : -1}
-              onClick={() => choose(i)}
-            >
-              {label}
-              <small>{badge}</small>
+      <h2 id="work-title">Projects</h2>
+      <ul className={styles.names}>
+        {featured.map(({ id, label, proof }, i) => (
+          <li key={id} data-current={i === current} onPointerEnter={(event) => event.pointerType === 'mouse' && setCurrent(i)}>
+            <button type="button" id={anchor(label)} aria-haspopup="dialog" onFocus={(event) => event.target.matches(':focus-visible') && setCurrent(i)} onClick={() => show(i)}>
+              <b>{label}<TbArrowRight aria-hidden="true" /></b>
+              <span>{proof}</span>
             </button>
-          ))}
-        </div>
-        {featured.map((project, i) => {
-          const Demo = demos[project.id];
-          return (
-            <div key={project.id} id={`${project.id}-panel`} className={styles.panel} role="tabpanel" aria-labelledby={anchor(project.label)} hidden={i !== current}>
-              <h3>{project.pitch}</h3>
-              <Demo onAsk={onAsk} />
-              <dl className={styles.story}>
-                {project.story.map(([part, ...text]) => <div key={part}><dt>{part}</dt><dd>{text.length > 1 && <strong>{text[0]}</strong>}{text.at(-1)}</dd></div>)}
-              </dl>
-              {project.decisions && <Decisions {...project} />}
-              {project.stack && <Skills stack={project.stack} />}
-              <div className={styles.actions}>
-                {project.question && <AskButton orb={i === current} onClick={() => onAsk('chat', project.question)}>Ask my AI about this</AskButton>}
-                <ProjectLinks {...project} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <EarlierProjects projects={earlier} />
+            <div className={styles.picture} data-picture={id} onClick={() => show(i)}><img {...pictures[id]} loading="lazy" decoding="async" /></div>
+          </li>
+        ))}
+      </ul>
+      <EarlierProjects projects={earlier} onAsk={onAsk} />
+      {open && <ProjectPage key={open.at} project={featured[open.at]} from={open.from} closing={open.closing} onClose={close} onClosed={() => setOpen(null)} onNext={next} onAsk={onAsk} />}
     </section>
   );
 }

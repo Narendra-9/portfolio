@@ -1,25 +1,25 @@
-// The tools named in the paragraph: what each one does, and the projects that show it.
-// Names in `used` must match a project in `career` or `projects`.
+// The tools named in the paragraphs: what I did with each one, and the other projects that use it.
+// A project in [brackets] or in `also` becomes a link, so its name must match one in `career` or `projects`.
 export const tools = {
-  Python: { does: 'What I write most of my AI and data work in.' },
-  Java: { does: 'For backend services that have to be steady.', used: ['Endava Talent Sphere', 'Claims extraction', 'AI Evaluator', 'Fitness Gear Store'] },
-  LangGraph: { does: 'Lets AI agents plan their steps, work together, and try again when one fails.', used: ['AI Companion'] },
-  MCP: { does: 'A standard way for AI tools to reach real data.', used: ['AI FinOps platform'] },
-  pgvector: { does: 'Searches by meaning, right inside the database.', used: ['Product Match AI', 'Workforce Compass'] },
-  Reranking: { does: 'Takes a rough list of results and moves the best to the top.', used: ['Product Match AI'] },
-  FastAPI: { does: 'Puts Python behind a fast, tidy API.', used: ['AI Companion', 'Grant Compliance Review', 'Product Match AI', 'Regression Validator', 'Synthetic Data Studio'] },
-  'Spring Boot': { does: 'Runs Java services, with the plumbing taken care of.', used: ['Claims extraction', 'AI Evaluator', 'Fitness Gear Store'] },
-  PostgreSQL: { does: 'A dependable home for almost any data.', used: ['Product Match AI', 'Endava Talent Sphere', 'AI Evaluator', 'Synthetic Data Studio'] },
-  Redis: { does: 'Keeps answers close, so repeat requests are quick.', used: ['AI Companion'] },
-  Airflow: { does: 'Runs data jobs on time and in the right order.', used: ['AI FinOps platform'] },
-  dbt: { does: 'Turns raw data into clean, tested tables.', used: ['AI FinOps platform'] },
-  React: { does: 'Builds the part people see and click.', used: ['AI Companion', 'Grant Compliance Review', 'Product Match AI', 'Endava Talent Sphere', 'AI Evaluator', 'Synthetic Data Studio'] },
-  Evals: { does: 'Score AI answers, so “it looks right” isn’t the test. I use Ragas for RAG, and compare with answers reviewed by experts.', used: ['Grant Compliance Review', 'Product Match AI', 'Agent Reliability Lab'] },
-  Docker: { does: 'Packs an app so it runs the same everywhere.', used: ['Grant Compliance Review', 'Claims extraction', 'Product Match AI', 'Endava Talent Sphere', 'Agent Reliability Lab'] },
-  'GitHub Actions': { does: 'Tests and ships each change by itself.', used: ['Agent Reliability Lab', 'Talking portfolio'] },
-  Kubernetes: { does: 'Keeps apps running, and adds copies when it gets busy.', used: ['AI FinOps platform', 'Claims extraction', 'Product Match AI', 'Endava Talent Sphere'] },
-  AWS: { does: 'The cloud it runs on.', used: ['AI Companion', 'AI FinOps platform', 'Claims extraction', 'Product Match AI', 'Endava Talent Sphere'], certified: true },
-  Grafana: { does: 'Shows how everything is doing, live. I use it on all my projects at Endava.' },
+  Python: { did: 'Most of my AI is written in it, from the agents in [AI Companion] to the model that finds brick kilns from space in [Brick Kiln Watch].', also: ['Grant Compliance Review', 'Product Match AI'] },
+  Java: { did: 'Runs the core of [Claims extraction], kept separate so the AI can improve without putting a claim at risk.', also: ['Endava Talent Sphere', 'AI Evaluator', 'Fitness Gear Store'] },
+  LangGraph: { did: 'Runs the team of agents in [AI Companion] that splits up a question, writes the SQL and finds the answer.' },
+  MCP: { did: 'I built the MCP servers that let a finance team question their cloud costs from their own AI tools, in the [AI FinOps platform].' },
+  pgvector: { did: 'Finds products in [Product Match AI] even when they’re described differently, and people in [Workforce Compass] by what they’ve really worked on.' },
+  Reranking: { did: 'Gives the results in [Product Match AI] a second, closer look. In 95 of 100 expert-checked searches, a right match is in the top 10.' },
+  FastAPI: { did: 'Stands between the agents in [AI Companion] and the screens people use.', also: ['Claims extraction', 'Grant Compliance Review', 'Product Match AI', 'Regression Validator'] },
+  'Spring Boot': { did: 'The core service in [Claims extraction] is built on it, and talks to the AI through gRPC.', also: ['AI Evaluator', 'Fitness Gear Store'] },
+  PostgreSQL: { did: 'Holds the products in [Product Match AI] and the search over their meaning, so one database does both jobs.', also: ['Endava Talent Sphere', 'Workforce Compass', 'Synthetic Data Studio'] },
+  Redis: { did: 'Keeps answers ready in [AI Companion], so a question that was asked before comes back faster.' },
+  Airflow: { did: 'Brings in the cloud bills for the [AI FinOps platform], and builds the dashboards’ tables only after the data is in and clean.' },
+  dbt: { did: 'Turns every cloud provider’s bill into one common format in the [AI FinOps platform], so finance can compare them fairly.' },
+  React: { did: 'Draws the charts and dashboards that [AI Companion] answers with. This site is built with it too.', also: ['Grant Compliance Review', 'Product Match AI', 'Endava Talent Sphere', 'AI Evaluator'] },
+  Evals: { did: 'I tested [Grant Compliance Review] on expert-reviewed cases and measured it with Ragas. When it points to a source, it’s the right one 95% of the time.', also: ['Product Match AI', 'Agent Reliability Lab'] },
+  Docker: { did: 'Packs up [Claims extraction] and [Product Match AI], ready to run on Kubernetes.', also: ['Grant Compliance Review', 'Endava Talent Sphere', 'Agent Reliability Lab'] },
+  'GitHub Actions': { did: 'Checks every push to [Agent Reliability Lab]: the business rules, the app in a real browser, and its security.', also: ['Talking portfolio'] },
+  Kubernetes: { did: 'Runs every part of the [AI FinOps platform], and each part can be updated without stopping the others.', also: ['Claims extraction', 'Product Match AI', 'Endava Talent Sphere'] },
+  AWS: { did: 'I put the AI services of [AI Companion] on it, and the [AI FinOps platform] runs there on Amazon EKS.', also: ['Claims extraction', 'Product Match AI', 'Endava Talent Sphere'], certified: true },
+  Grafana: { did: 'Shows me how all my projects at Endava are doing, live. In the [AI FinOps platform], it shows the costs too.' },
 };
 
 export const skills = [

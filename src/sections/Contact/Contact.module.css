@@ -12,10 +12,14 @@
 .contact nav a:hover { color: var(--accent); }
 
 
+/* On an upright screen the sun is in the middle, so the words start above it */
+@media (max-aspect-ratio: 1/1) {
+  .contact > div { align-self: start; padding: max(5.25rem, 13svh) 0 0; }
+}
 @media (max-aspect-ratio: 1/1) and (max-height: 640px) { .contact > footer { gap: .6rem; font-size: .82rem; } }
 /* A phone on its side: keep the words clear of the time switch */
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
   .contact { --gap: .3rem; }
   .contact > div { align-self: start; padding: 5.5rem 0 0; }
 }
-@media (max-width: 360px) { .copy p { font-size: 1rem; } }
+@media (max-width: 360px) { .copy p { font-size: 1rem; } .contact > button small { display: none; } }

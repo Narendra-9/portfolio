@@ -1,3 +1,6 @@
+/* The results come first, then the example, all on one panel */
+.panel { padding: 2rem 2.1rem .4rem; background: var(--panel); }
+.panel > div:last-child { padding-inline: 0; border: 0; }
 .impact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 1.5rem; margin-bottom: 1.75rem; }
 .impact dt { color: var(--accent); font-size: .9rem; font-weight: 500; }
 .impact dd { color: var(--soft); font-size: .86rem; line-height: 1.45; }
@@ -23,6 +26,7 @@
 @keyframes appear { from { opacity: 0; filter: blur(5px); } }
 
 @media (max-width: 640px) {
+  .panel { padding: 1.3rem 1.1rem .2rem; }
   .impact { grid-template-columns: 1fr 1fr; }
   .flow { grid-template-columns: minmax(0, 1fr); }
   .flow li { padding: 0 0 1.1rem 2rem; }

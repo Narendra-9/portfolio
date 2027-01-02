@@ -1,5 +1,6 @@
 @property --accent { syntax: "<color>"; inherits: true; initial-value: #f0b083; }
 @property --panel { syntax: "<color>"; inherits: true; initial-value: #2a2b2b; }
+@property --frame { syntax: "<color>"; inherits: true; initial-value: #1c2429; }
 @property --veil { syntax: "<color>"; inherits: true; initial-value: #15181a; }
 
 :root {
@@ -17,13 +18,13 @@
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
   -webkit-font-smoothing: antialiased;
-  transition: --accent 3.4s, --panel 3.4s, --veil 3.4s;
+  transition: --accent 3.4s, --panel 3.4s, --frame 3.4s, --veil 3.4s;
 }
 /* Each time of day tints the whole site, in step with the scene */
-:root[data-time="morning"] { --accent: #f0b083; --panel: #30261f; --veil: rgb(56 44 36 / 84%); }
-:root[data-time="afternoon"] { --accent: #f5d58e; --panel: #113037; --veil: rgb(19 53 60 / 86%); }
-:root[data-time="evening"] { --accent: #ffa27e; --panel: #321e2b; --veil: rgb(58 34 49 / 84%); }
-:root[data-time="night"] { --accent: #bccff2; --panel: #162034; --veil: rgb(26 36 57 / 84%); }
+:root[data-time="morning"] { --accent: #f0b083; --panel: #30261f; --frame: #1c2429; --veil: rgb(56 44 36 / 84%); }
+:root[data-time="afternoon"] { --accent: #f5d58e; --panel: #113037; --frame: #0c2530; --veil: rgb(19 53 60 / 86%); }
+:root[data-time="evening"] { --accent: #ffa27e; --panel: #321e2b; --frame: #1d1428; --veil: rgb(58 34 49 / 84%); }
+:root[data-time="night"] { --accent: #bccff2; --panel: #162034; --frame: #0b111d; --veil: rgb(26 36 57 / 84%); }
 
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
@@ -38,9 +39,9 @@ ul, ol { list-style: none; }
 .skip { position: fixed; z-index: 50; top: 1rem; left: 1rem; padding: .6rem 1rem; border-radius: 6px; color: var(--ground); background: var(--text); transform: translateY(-300%); }
 .skip:focus { transform: none; }
 
-/* The page steps aside for a conversation with the sky */
+/* The page steps aside for a conversation with the sky, or for a project */
 main { transition: opacity .5s; }
-:root[data-talking] main { opacity: 0; }
+:root:is([data-talking], [data-project]) main { opacity: 0; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 ::selection { color: var(--ground); background: var(--accent); }

@@ -36,6 +36,7 @@
 @media (max-width: 640px) {
   .decisions > ul > li { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
   .decisions > ul[data-plain="true"] { grid-template-columns: minmax(0, 1fr); }
+  .result { flex-wrap: wrap; gap: .4rem; }
   .result b { font-size: 1.7rem; }
   .decisions table { font-size: .86rem; }
   .decisions :is(th, td) { padding-left: .5rem; }

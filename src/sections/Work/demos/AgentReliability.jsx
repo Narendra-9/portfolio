@@ -30,7 +30,7 @@ export default function AgentReliability() {
   const [current, setCurrent] = useState(0);
   const { stop = stages.length, why, end, after } = requests[current];
   return (
-    <>
+    <div className={styles.panel}>
       <dl className={styles.impact}>
         {impact.map(([name, value, about]) => <div key={name}><dt>{name}</dt><dd><b>{value}</b>{about}</dd></div>)}
       </dl>
@@ -53,6 +53,6 @@ export default function AgentReliability() {
         </ol>
         <p className={styles.end} aria-live="polite"><b>{end}</b>{after}</p>
       </Frame>
-    </>
+    </div>
   );
 }

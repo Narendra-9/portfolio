@@ -89,7 +89,7 @@ export default function ChatView({ assistant }) {
   return (
     <div className={styles.chat} data-fresh={isFresh}>
       <TopBar note="AI chat. It can make mistakes." onClose={close}>
-        {!isFresh && <button className={styles.round} type="button" onClick={toVideo} aria-label="Video call" title="Video call"><TbVideo aria-hidden="true" /></button>}
+        {!isFresh && <button className={`${styles.round} ${styles.tip}`} type="button" onClick={toVideo} aria-label="Video call"><TbVideo aria-hidden="true" /></button>}
       </TopBar>
 
       {/* The sun or moon also starts the call, as the button under it does */}
@@ -116,7 +116,7 @@ export default function ChatView({ assistant }) {
           placeholder={isFresh ? 'Or type a question' : 'Ask me more'}
           autoComplete="off"
         />
-        {!isFresh && <button className={styles.talk} type="button" onClick={toVoice} aria-label="Talk instead"><Waves /><span>Talk</span></button>}
+        {!isFresh && <button className={`${styles.talk} ${styles.tip}`} type="button" onClick={toVoice} aria-label="Talk instead"><Waves /></button>}
         <button className={styles.send} type="submit" disabled={!draft.trim() || isConnecting || isAwaiting} aria-label="Send message">
           <TbArrowUp aria-hidden="true" />
         </button>

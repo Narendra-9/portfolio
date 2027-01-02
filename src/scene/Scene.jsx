@@ -43,7 +43,7 @@ export default function Scene({ time, birds = 0, onSky }) {
     let depth = 0;
     let away = 0;
     let quiet = 0;
-    // How far the sky has withdrawn behind words: the page's own, or a text chat's
+    // How far the sky has withdrawn behind words: the page's own, a project's or a text chat's
     const reading = () => Math.max(depth * (1 - smooth(away)), smooth(quiet));
     let lifted = 0;
     const page = document.documentElement;
@@ -93,7 +93,7 @@ export default function Scene({ time, birds = 0, onSky }) {
       const { talking } = page.dataset;
       const towards = (value, on, seconds) => (still.matches ? Number(Boolean(on)) : Math.min(1, Math.max(0, value + (on ? step : -step) / seconds)));
       away = towards(away, talking && talking !== 'chat', .8);
-      quiet = towards(quiet, talking === 'chat', .8);
+      quiet = towards(quiet, talking ? talking === 'chat' : page.dataset.project !== undefined, .8);
       shade();
       if (call.place) {
         const at = call.place.getBoundingClientRect();
@@ -141,7 +141,7 @@ export default function Scene({ time, birds = 0, onSky }) {
     const measure = () => {
       const leave = Math.min(1, Math.max(0, window.scrollY / height - .08) / .62);
       const arrive = Math.min(1, Math.max(0, .9 - ending.getBoundingClientRect().top / height) / .8);
-      depth = leave * (1 - arrive * .72);
+      depth = leave * (1 - arrive);
       shade();
       if (still.matches) paint(0);
     };

@@ -17,7 +17,7 @@ const PortfolioAssistant = lazy(() => import('./assistant/PortfolioAssistant'));
 const sections = [
   { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
-  { id: 'work', label: 'Work' },
+  { id: 'work', label: 'Projects' },
   { id: 'awards', label: 'Awards' },
   { id: 'contact', label: 'Contact' },
 ];

@@ -1,9 +1,10 @@
+import AskButton from '../../components/AskButton/AskButton';
 import shared from '../../styles/shared.module.css';
 import ProjectLinks from './ProjectLinks';
 import Skills from './Skills';
 import styles from './EarlierProjects.module.css';
 
-export default function EarlierProjects({ projects }) {
+export default function EarlierProjects({ projects, onAsk }) {
   return (
     <>
       <h3 className={styles.title}>Earlier projects</h3>
@@ -17,7 +18,10 @@ export default function EarlierProjects({ projects }) {
               <p>{project.summary}</p>
               <Skills stack={project.stack} />
             </div>
-            <p className={styles.links}><ProjectLinks {...project} /></p>
+            <p className={styles.links}>
+              <AskButton onClick={() => onAsk('chat', project.question)}>Ask my AI</AskButton>
+              <ProjectLinks {...project} />
+            </p>
           </li>
         ))}
       </ul>

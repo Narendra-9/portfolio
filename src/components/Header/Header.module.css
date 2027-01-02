@@ -59,9 +59,9 @@
 .menu a:hover { background: rgb(235 232 225 / 10%); }
 
 
-/* The page steps aside for a conversation with the sky */
+/* The page steps aside for a conversation with the sky, or for a project */
 .header { transition: opacity .5s; }
-:global(:root[data-talking]) .header { opacity: 0; }
+:global(:root:is([data-talking], [data-project])) .header { opacity: 0; }
 
 @media (max-width: 980px) {
   .header { grid-template-columns: 1fr auto; }
