@@ -5,10 +5,8 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { AGENT_ID } from '../src/assistant/agent.js';
 import { grade } from './grade.mjs';
 
-const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-
 const all = process.argv.includes('--all');
-const chats = JSON.parse(read('./golden.json')).chats.filter((chat) => all || chat.push);
+const chats = JSON.parse(readFileSync(new URL('./golden.json', import.meta.url), 'utf8')).chats.filter((chat) => all || chat.push);
 const TOGETHER = 3; // the plan allows 6 at once, and visitors need some of them
 const PATIENCE = 60_000;
 
