@@ -1,0 +1,2 @@
+.skills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.skills li { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 99px; background: rgb(235 232 225 / 5%); font-size: .88rem; }

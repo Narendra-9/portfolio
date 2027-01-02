@@ -1,0 +1,21 @@
+.contact { position: relative; isolation: isolate; display: grid; min-height: 100svh; grid-template-rows: 1fr auto; margin-top: 9rem; }
+.contact > div { width: var(--page); margin-inline: auto; align-self: center; padding-bottom: 12vh; }
+.contact h2 { margin-bottom: .4rem; font-size: 1.65rem; line-height: 1.25; }
+.copy p { font-size: 1.12rem; overflow-wrap: anywhere; }
+.copy { width: fit-content; }
+.contact > footer { width: var(--page); margin-inline: auto; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; padding-bottom: 1.5rem; font-size: .94rem; }
+.contact footer p { margin-bottom: .3rem; color: var(--soft); }
+.heart { color: #f08a7c; vertical-align: -.12em; }
+.contact nav { display: flex; flex-wrap: wrap; gap: .75rem 1.6rem; margin-top: 1.6rem; }
+.contact nav a { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
+.contact nav svg { width: 1.3rem; height: 1.3rem; }
+.contact nav a:hover { color: var(--accent); }
+
+
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .contact > footer { gap: .6rem; font-size: .82rem; } }
+/* A phone on its side: keep the words clear of the time switch */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .contact { --gap: .3rem; }
+  .contact > div { align-self: start; padding: 5.5rem 0 0; }
+}
+@media (max-width: 360px) { .copy p { font-size: 1rem; } }

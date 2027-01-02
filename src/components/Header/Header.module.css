@@ -1,0 +1,78 @@
+/* Out of view means the page has been scrolled */
+.top { position: absolute; top: 0; height: 48px; width: 1px; }
+
+.header {
+  width: var(--page);
+  margin-inline: auto;
+  position: fixed;
+  z-index: 20;
+  inset: .9rem 0 auto;
+  display: grid;
+  height: 58px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+/* A floating drop of glass. Low contrast lifts a dark sky and tones down a pale photo, so the links read over both. */
+.glass {
+  --clear: contrast(.5) brightness(.65) saturate(280%);
+  position: absolute;
+  z-index: -1;
+  inset: 0 -1.5rem;
+  border-radius: 99px;
+  background: linear-gradient(rgb(255 255 255 / 7%), rgb(255 255 255 / 2%)), color-mix(in srgb, var(--veil) 16%, transparent);
+  /* Light gathers inside the rim, strongest at the top left and bottom right */
+  box-shadow: inset 2px 3px 5px -2px rgb(255 255 255 / 55%), inset -2px -3px 5px -2px rgb(255 255 255 / 38%), inset 0 0 14px rgb(255 255 255 / 9%), 0 10px 28px -12px rgb(0 0 0 / 35%);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(9px) var(--clear);
+  backdrop-filter: blur(9px) var(--clear);
+  transition: opacity .4s;
+  pointer-events: none;
+}
+.glass[data-bends="true"] { -webkit-backdrop-filter: var(--lens) var(--clear); backdrop-filter: var(--lens) var(--clear); }
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 18%) 22%, rgb(255 255 255 / 12%) 70%, color-mix(in srgb, var(--accent) 80%, #fff));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.header[data-scrolled="true"] .glass { opacity: 1; }
+.header a { text-decoration: none; }
+.name { justify-self: start; font-weight: 500; }
+.header nav { display: flex; gap: 1.75rem; font-size: .94rem; }
+.header nav a { opacity: .85; transition: opacity .2s; }
+.header nav a:hover,
+.header nav a[aria-current] { opacity: 1; }
+/* The current section goes bold. Each link keeps room for its bold self, so nothing moves. */
+.header nav a { display: grid; justify-items: center; }
+.header nav a::after { content: attr(data-label) / ""; height: 0; overflow: hidden; font-weight: 700; visibility: hidden; }
+.header nav a[aria-current] { color: #fff; font-weight: 700; }
+.end { display: flex; align-items: center; justify-self: end; gap: 1.6rem; }
+.resume { font-size: .94rem; }
+.resume:hover { color: var(--accent); }
+.menuButton { display: none; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 50%; color: var(--text); background: rgb(235 232 225 / 9%); font-size: 1.3rem; cursor: pointer; }
+.menu { inset: 5.1rem .75rem auto auto; min-width: 12rem; padding: .4rem; border: 1px solid var(--line); border-radius: 18px; color: var(--text); background: var(--panel); }
+.menu a { display: block; padding: .65rem .85rem; border-radius: 12px; text-decoration: none; }
+.menu a:hover { background: rgb(235 232 225 / 10%); }
+
+
+/* The page steps aside for a conversation with the sky */
+.header { transition: opacity .5s; }
+:global(:root[data-talking]) .header { opacity: 0; }
+
+@media (max-width: 980px) {
+  .header { grid-template-columns: 1fr auto; }
+  .header nav, .resume { display: none; }
+  .end { gap: .5rem; }
+  .menuButton { display: grid; }
+}
+@media (max-width: 800px) {
+  .header { top: .6rem; }
+  .glass { inset: 0 -.7rem 0 -.9rem; }
+  .name { font-size: .94rem; white-space: nowrap; }
+}
+/* No room for the words up there, but screen readers still get them */
+@media (max-width: 384px) { .header .ask { width: 38px; padding: 0; } .header .ask span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

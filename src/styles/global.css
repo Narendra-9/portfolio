@@ -1,0 +1,52 @@
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #f0b083; }
+@property --panel { syntax: "<color>"; inherits: true; initial-value: #2a2b2b; }
+@property --veil { syntax: "<color>"; inherits: true; initial-value: #15181a; }
+
+:root {
+  --ground: #0d100f;
+  --text: #ebe8e1;
+  --soft: #d3d6d0;
+  --line: rgb(235 232 225 / 14%);
+  --page: min(100% - 4rem, 1080px); /* one page width, shared by everything */
+  color: var(--text);
+  background: var(--ground);
+  color-scheme: dark;
+  font-family: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  -webkit-font-smoothing: antialiased;
+  transition: --accent 3.4s, --panel 3.4s, --veil 3.4s;
+}
+/* Each time of day tints the whole site, in step with the scene */
+:root[data-time="morning"] { --accent: #f0b083; --panel: #30261f; --veil: rgb(56 44 36 / 84%); }
+:root[data-time="afternoon"] { --accent: #f5d58e; --panel: #113037; --veil: rgb(19 53 60 / 86%); }
+:root[data-time="evening"] { --accent: #ffa27e; --panel: #321e2b; --veil: rgb(58 34 49 / 84%); }
+:root[data-time="night"] { --accent: #bccff2; --panel: #162034; --veil: rgb(26 36 57 / 84%); }
+
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { min-width: 320px; margin: 0; }
+button, input { font: inherit; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 450; }
+ul, ol { list-style: none; }
+
+.skip { position: fixed; z-index: 50; top: 1rem; left: 1rem; padding: .6rem 1rem; border-radius: 6px; color: var(--ground); background: var(--text); transform: translateY(-300%); }
+.skip:focus { transform: none; }
+
+/* The page steps aside for a conversation with the sky */
+main { transition: opacity .5s; }
+:root[data-talking] main { opacity: 0; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+::selection { color: var(--ground); background: var(--accent); }
+
+@media (max-width: 800px) { :root { --page: calc(100% - 2.5rem); } }
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

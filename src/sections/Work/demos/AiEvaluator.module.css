@@ -1,0 +1,14 @@
+.task { text-wrap: pretty; }
+.task b { display: block; margin-bottom: .15rem; color: var(--accent); font-weight: 500; }
+.marks { display: grid; gap: .15rem; }
+.marks button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .15rem 1rem; padding: .55rem .85rem; border: 0; border-radius: 10px; background: none; text-align: left; transition: background .2s; }
+.marks button:hover { background: rgb(235 232 225 / 6%); }
+.marks [aria-pressed="true"] { background: rgb(235 232 225 / 9%); }
+.marks small { display: none; grid-column: 1 / -1; font-size: .88rem; }
+.marks [aria-pressed="true"] small { display: block; color: var(--accent); animation: appear .3s; }
+.marks span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.marks b { color: #fff; font-weight: 600; }
+.total { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); text-wrap: pretty; }
+.total b { color: var(--accent); font-size: 2.1rem; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.total small { color: var(--soft); font-size: 1rem; }
+@keyframes appear { from { opacity: 0; filter: blur(5px); } }

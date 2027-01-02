@@ -1,0 +1,36 @@
+/* What more than one example uses. Frame.jsx loads it first, so an example's own styles win. */
+.demo { display: grid; min-height: 22.5rem; grid-template-rows: auto 1fr; align-content: space-between; gap: 1.4rem; padding: 1.4rem 1.6rem 1.6rem; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); font-size: .95rem; }
+.demo:has(.view) { grid-template-rows: auto; }
+.title { display: flex; justify-content: space-between; gap: 1rem; color: var(--soft); font-size: .88rem; }
+.demo button { color: inherit; font: inherit; cursor: pointer; }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choices button { min-height: 38px; padding: .4rem .95rem; border: 1px solid rgb(235 232 225 / 24%); border-radius: 99px; background: none; font-size: .9rem; text-align: left; transition: background .2s, border-color .2s; }
+.choices button:hover { border-color: var(--accent); background: rgb(235 232 225 / 6%); }
+.choices [aria-pressed="true"] { border-color: var(--accent); color: #fff; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.grading { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 1.75rem; }
+.file { overflow: hidden; min-height: 100%; border: 1px solid var(--line); border-radius: 12px; }
+.file p { padding: .55rem 1rem; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .86rem; }
+.grading pre { overflow-x: auto; min-height: 15.5em; margin: 0; padding: .7rem .5rem; font: .84rem/1.95 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.grading code { display: block; width: max-content; min-width: 100%; padding: 0 .5rem; border-radius: 5px; font: inherit; transition: background .3s, color .3s; }
+.grading [data-lit="true"] { color: #fff; background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.view { display: grid; min-height: 16rem; align-content: start; gap: 1rem; animation: appear .4s; }
+.sees { color: var(--soft); font-size: .88rem; }
+.verdict { color: var(--accent); font-size: 1.7rem; font-weight: 500; line-height: 1.25; }
+.steps { display: grid; }
+.steps div { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); padding: .55rem 0; border-top: 1px solid var(--line); }
+.steps dt { color: var(--soft); }
+.answer { color: var(--accent); font-weight: 500; }
+.fix { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+@keyframes appear { from { opacity: 0; filter: blur(5px); } }
+
+@media (max-width: 640px) {
+  .demo { min-height: 0; padding: 1.1rem; }
+  .grading { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .grading pre { padding-inline: .1rem; font-size: .76rem; }
+  .steps div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 374px) {
+  .demo { padding: 1rem .8rem; }
+  .grading pre { font-size: .68rem; }
+}
+@media (prefers-reduced-motion: reduce) { .view { animation: none; } }

@@ -1,0 +1,31 @@
+import { useId } from 'react';
+import { useSeen } from '../../lib/useSeen';
+import { ink, size, strokes } from './signatureStrokes';
+import styles from './Signature.module.css';
+
+const SPEED = 2500; // drawing units a second
+const LIFT = .05; // seconds the pen is off the paper
+
+let clock = 0;
+const timed = strokes.map(([d, length, width]) => {
+  const stroke = { d, width, delay: clock, time: Math.max(length / SPEED, .05) };
+  clock += stroke.time + LIFT;
+  return stroke;
+});
+
+/** The ink never changes. A mask follows the pen over it, once, when the signature comes into view. */
+export default function Signature() {
+  const id = useId();
+  const [box, signed] = useSeen({ threshold: .9 });
+
+  return (
+    <svg ref={box} className={styles.signature} viewBox={`0 0 ${size.join(' ')}`} role="img" aria-label="Narendra Vanapalli" data-signed={signed}>
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width={size[0]} height={size[1]}>
+        {timed.map(({ d, width, delay, time }) => (
+          <path key={d} d={d} pathLength="1" strokeWidth={width} style={{ '--delay': `${delay.toFixed(2)}s`, '--time': `${time.toFixed(2)}s` }} />
+        ))}
+      </mask>
+      <path d={ink} fill="currentColor" fillRule="evenodd" mask={`url(#${id})`} />
+    </svg>
+  );
+}

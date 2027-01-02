@@ -2,11 +2,10 @@
 //   npm run evals          the short set, as on every push
 //   npm run evals -- --all every question, after a change to the AI
 import { appendFileSync, readFileSync } from 'node:fs';
+import { AGENT_ID } from '../src/assistant/agent.js';
 import { grade } from './grade.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const agent = read('../src/components/PortfolioAssistant/PortfolioAssistant.jsx').match(/agent_[a-z0-9]{20,}/)?.[0];
-if (!agent) throw new Error('No agent id found in PortfolioAssistant.jsx');
 
 const all = process.argv.includes('--all');
 const chats = JSON.parse(read('./golden.json')).chats.filter((chat) => all || chat.push);
@@ -16,7 +15,7 @@ const PATIENCE = 60_000;
 /** One text chat, its questions asked in order. */
 function talk(questions) {
   return new Promise((resolve, reject) => {
-    const socket = new WebSocket(`wss://api.elevenlabs.io/v1/convai/conversation?agent_id=${agent}`);
+    const socket = new WebSocket(`wss://api.elevenlabs.io/v1/convai/conversation?agent_id=${AGENT_ID}`);
     const answers = [];
     let greeted = false;
     const timer = setTimeout(() => finish(new Error('no answer in time')), PATIENCE);

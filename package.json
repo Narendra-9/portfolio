@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "lint": "eslint src",
+    "lint": "eslint .",
     "evals": "node evals/run.mjs"
   },
   "dependencies": {
@@ -21,6 +21,8 @@
   "devDependencies": {
     "@vitejs/plugin-react": "6.0.2",
     "eslint": "9.39.4",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "vite": "8.0.13"
   }
 }

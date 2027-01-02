@@ -1,0 +1,38 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: max(100svh, 640px);
+  grid-template-rows: 1fr auto;
+}
+.copy { width: var(--page); margin-inline: auto; align-self: center; padding: 6rem 0 14vh; }
+.hero h1 {
+  max-width: 18.5em;
+  font-size: clamp(1.6rem, 2.75vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -.015em;
+  text-wrap: pretty;
+  text-shadow: 0 1px 24px rgb(20 28 34 / 35%);
+}
+.foot { width: var(--page); margin-inline: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-bottom: 1.5rem; font-size: .94rem; }
+.foot p:last-child { text-align: right; }
+
+/* While the sun or moon travels over them */
+.copy { transition: opacity .5s; }
+:global(:root[data-lifted="high"]) .copy { opacity: 0; transition-duration: .2s; }
+
+@media (max-width: 800px) {
+  .foot { grid-template-columns: 1fr 1fr; row-gap: .9rem; }
+  .foot fieldset { grid-row: 1; grid-column: 1 / -1; justify-self: center; }
+  .copy { padding-bottom: 5vh; }
+}
+/* Upright screens: words above, sun or moon below */
+@media (max-aspect-ratio: 1/1) {
+  .copy { display: grid; min-height: 45svh; align-self: start; align-content: end; padding: 5.25rem 0 0; }
+  .hero h1 { font-size: clamp(1.4rem, 3.4vw, 2.2rem); }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) {
+  .copy { min-height: 0; align-self: start; padding-top: 4.5rem; }
+  .hero h1 { font-size: 1.15rem; }
+}

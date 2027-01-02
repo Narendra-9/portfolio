@@ -1,0 +1,41 @@
+.stage { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: 2.5rem; }
+
+.names { display: grid; gap: .3rem; }
+.names button { padding: .8rem 1rem .85rem; border: 0; border-radius: 12px; color: var(--soft); background: none; font-size: 1.06rem; line-height: 1.35; text-align: left; cursor: pointer; transition: background .3s, color .3s; }
+.names small { display: block; font-size: .86rem; font-weight: 400; }
+.names button:hover { color: var(--text); background: rgb(235 232 225 / 5%); }
+.names [aria-selected="true"] { color: #fff; background: rgb(235 232 225 / 10%); font-weight: 600; }
+
+.panel { min-width: 0; animation: show .5s ease-out; }
+.panel[hidden] { display: none; }
+@keyframes show { from { opacity: 0; } }
+.panel h3 { max-width: 30em; margin-bottom: 1.5rem; font-size: 1.45rem; text-wrap: balance; }
+.panel > p { font-size: .94rem; }
+.story { margin: 1.5rem 0 1.25rem; }
+.story div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.story dt { color: var(--accent); font-weight: 500; }
+.story dd { text-wrap: pretty; }
+.story strong { display: block; margin-bottom: .2rem; color: #fff; font-size: 1.08rem; font-weight: 500; }
+.story div:last-child dd:not(:has(strong)) { color: #fff; font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .6rem 1.25rem; margin-top: 1.25rem; }
+
+/* The names stay in view next to a long story */
+@media (min-width: 901px) { .names { position: sticky; top: 6.5rem; } }
+
+@media (max-width: 900px) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .names { grid-template-columns: 1fr 1fr; }
+  .names button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .names button { padding: .65rem .8rem .7rem; font-size: 1rem; }
+  .names small { font-size: .82rem; }
+}
+
+@media (max-width: 640px) {
+  .panel h3 { font-size: 1.25rem; }
+  .story div { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+}
+
+@media (max-width: 480px) {
+  .actions { display: grid; grid-template-columns: 1fr auto; justify-items: end; }
+  .actions :is(button, a:only-of-type) { grid-column: 1 / -1; }
+}

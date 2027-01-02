@@ -1,0 +1,9 @@
+/* What more than one section uses. Import it before a section's own styles, so that those win. */
+.section { width: var(--page); margin-inline: auto; padding-top: 9rem; }
+.section > h2 { margin-bottom: 2.5rem; font-size: 1.65rem; line-height: 1.25; letter-spacing: -.01em; }
+.section h3 { font-size: 1.25rem; line-height: 1.35; }
+.soft { color: var(--soft); }
+.link { text-decoration-color: rgb(235 232 225 / 35%); text-decoration-thickness: 1px; text-underline-offset: .28em; transition: text-decoration-color .2s, color .2s; }
+.link:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+@media (max-width: 800px) { .section { padding-top: 6rem; } }

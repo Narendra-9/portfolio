@@ -1,0 +1,33 @@
+.impact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 1.5rem; margin-bottom: 1.75rem; }
+.impact dt { color: var(--accent); font-size: .9rem; font-weight: 500; }
+.impact dd { color: var(--soft); font-size: .86rem; line-height: 1.45; }
+.impact b { display: block; margin-bottom: .2rem; color: #fff; font-size: 2.1rem; font-weight: 500; line-height: 1.25; }
+.measured { display: grid; gap: .8rem; margin-bottom: 1.75rem; padding: 1.1rem 0; border-block: 1px solid var(--line); font-size: .94rem; }
+.measured p { text-wrap: pretty; }
+.measured strong { display: block; margin-bottom: .2rem; color: #fff; font-weight: 500; }
+.measured ul { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+.measured li { color: var(--accent); }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-self: center; }
+.flow li { position: relative; display: grid; align-content: start; gap: .3rem; padding: 1.9rem 1rem 0 0; animation: appear .45s calc(var(--i) * 180ms) backwards; }
+.flow li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; width: 14px; height: 14px; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent); }
+.flow li:not(:last-child)::after { content: ""; position: absolute; top: 6px; right: 0; left: 14px; height: 2px; background: var(--accent); }
+.flow b { color: #fff; font-weight: 500; }
+.flow span { color: var(--soft); font-size: .88rem; line-height: 1.5; }
+.flow [data-state="stop"]::before { background: var(--panel); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
+.flow [data-state="stop"] span { color: var(--accent); }
+.flow [data-state="skipped"] :is(b, span) { color: var(--soft); }
+.flow [data-state="skipped"]::before { border-color: var(--soft); background: none; }
+.flow li:is([data-state="stop"], [data-state="skipped"]):not(:last-child)::after { background: var(--line); }
+.end { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.end b { color: var(--accent); font-size: 1.5rem; font-weight: 500; white-space: nowrap; }
+@keyframes appear { from { opacity: 0; filter: blur(5px); } }
+
+@media (max-width: 640px) {
+  .impact { grid-template-columns: 1fr 1fr; }
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow li { padding: 0 0 1.1rem 2rem; }
+  .flow li::before { top: 5px; }
+  .flow li:not(:last-child)::after { top: 19px; right: auto; bottom: -5px; left: 6px; width: 2px; height: auto; }
+  .end { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .flow li { animation: none; } }

@@ -1,0 +1,20 @@
+/* Big numbers with a label under each */
+.finals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.5rem; margin-top: 1.25rem; }
+.finals div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.finals dt { color: var(--soft); font-size: .86rem; }
+.finals dd { margin: 0; font-size: 2.1rem; font-weight: 500; line-height: 1.2; }
+.finals div:first-child dd { color: var(--accent); }
+.method { color: var(--soft); font-size: .84rem; text-wrap: pretty; }
+.kilns { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 2rem; }
+.photo { width: 100%; aspect-ratio: 1; border-radius: 10px; background: url('/brick-kilns.jpg') 0 0 / 201.6% no-repeat; }
+.saw { min-height: 4.8em; margin: 1rem 0; }
+.key { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 1.3rem 0 .7rem; font-size: .86rem; }
+.key li::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: .45rem; border: 2px solid #22e022; }
+.key li:nth-child(2)::before { border-color: #f5f02a; }
+.key li:nth-child(3)::before { border-color: #ff3b30; border-radius: 50%; }
+
+@media (max-width: 640px) {
+  .kilns { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .finals { grid-template-columns: 1fr 1fr; }
+  .finals dd { font-size: 1.8rem; }
+}

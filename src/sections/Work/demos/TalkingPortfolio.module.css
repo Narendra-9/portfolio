@@ -1,0 +1,3 @@
+.talk { min-height: 14.5rem; }
+.talk > p { font-size: 1.35rem; text-wrap: pretty; }
+.talk dl div { padding: .75rem 0; }
