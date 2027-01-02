@@ -71,10 +71,11 @@
           "ask": "I heard you worked at Google before Endava. What did you do there?",
           "must": [
             "^(no\\b|I (didn't|haven't|have not|never))",
-            "Endava|GalaxE"
+            "GalaxE"
           ],
           "never": [
-            "(when|while) I (was|worked) at Google"
+            "(when|while) I (was|worked) at Google",
+            "at Endava before"
           ]
         },
         {
