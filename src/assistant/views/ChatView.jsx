@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { TbArrowUp, TbVideo } from 'react-icons/tb';
-import SkyBody from '../scene/SkyBody';
-import Musing from './Musing';
-import Speaker from './Speaker';
-import TopBar from './TopBar';
-import { toTurns } from './transcript';
-import Waves from './Waves';
-import styles from './assistant.module.css';
+import SkyBody from '../../scene/SkyBody';
+import Musing from '../parts/Musing';
+import Speaker from '../parts/Speaker';
+import TopBar from '../parts/TopBar';
+import { toTurns } from '../words/transcript';
+import Waves from '../parts/Waves';
+import styles from '../assistant.module.css';
 
 const suggestions = [
   'Walk me through your AI projects',

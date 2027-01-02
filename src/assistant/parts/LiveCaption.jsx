@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import styles from './assistant.module.css';
+import styles from '../assistant.module.css';
 
 const same = (a, b) => a.said === b.said && a.words.length === b.words.length && a.stopped === b.stopped;
 

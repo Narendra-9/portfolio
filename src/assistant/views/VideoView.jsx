@@ -7,14 +7,14 @@ import {
   TbPhoneOff,
   TbVideo,
 } from 'react-icons/tb';
-import SkyBody from '../scene/SkyBody';
-import { clock, videoAllowance } from './allowance';
-import Speaker from './Speaker';
-import { spokenText } from './spokenText';
-import TopBar from './TopBar';
-import { useAllowance } from './useAllowance';
-import Waves from './Waves';
-import styles from './assistant.module.css';
+import SkyBody from '../../scene/SkyBody';
+import { clock, videoAllowance } from '../limits/allowance';
+import Speaker from '../parts/Speaker';
+import { spokenText } from '../words/spokenText';
+import TopBar from '../parts/TopBar';
+import { useAllowance } from '../limits/useAllowance';
+import Waves from '../parts/Waves';
+import styles from '../assistant.module.css';
 
 const VIDEO_ELEMENT_ID = 'narendra-anam-avatar-video';
 const SESSION_TOKEN_REFRESH_MS = 10 * 60 * 1000;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import SkyButton from '../../scene/SkyButton';
-import TimeSwitch from '../../scene/TimeSwitch';
+import SkyButton from '../../scene/controls/SkyButton';
+import TimeSwitch from '../../scene/controls/TimeSwitch';
 import styles from './Hero.module.css';
 
 const asides = {

@@ -1,4 +1,4 @@
-import { bodyAt } from './skies';
+import { bodyAt } from '../skies';
 import styles from './SkyButton.module.css';
 
 /** The sun or moon as a button. `at` is the sky it rests in, `words` gives the size of its label to the page. */

@@ -3,13 +3,13 @@ import { createPortal } from 'react-dom';
 import { ConversationProvider } from '@elevenlabs/react';
 import { call } from '../scene/call';
 import { AGENT_ID } from './agent';
-import AssistantDialog from './AssistantDialog';
-import ChatView from './ChatView';
+import AssistantDialog from './parts/AssistantDialog';
+import ChatView from './views/ChatView';
 import { useAssistant } from './useAssistant';
-import VoiceView from './VoiceView';
+import VoiceView from './views/VoiceView';
 import styles from './assistant.module.css';
 
-const loadVideo = () => import('./VideoView');
+const loadVideo = () => import('./views/VideoView');
 const VideoView = lazy(loadVideo);
 
 /** While it is open the page holds still behind it, and the sky clears for a call or stays quiet behind text. */

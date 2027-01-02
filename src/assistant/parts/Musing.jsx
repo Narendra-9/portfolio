@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import styles from './assistant.module.css';
+import styles from '../assistant.module.css';
 
 // Said to the visitor, before the answer. A line such as "Clearing the clouds" reads as the
 // answer itself, so each one has to make sense after "What do you do at Endava?"

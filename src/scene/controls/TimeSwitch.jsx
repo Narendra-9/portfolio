@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { TbMoon, TbSun, TbSunrise, TbSunset2 } from 'react-icons/tb';
-import { times } from './useTimeOfDay';
+import { times } from '../useTimeOfDay';
 import styles from './TimeSwitch.module.css';
 
 const icons = { morning: TbSunrise, afternoon: TbSun, evening: TbSunset2, night: TbMoon };

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { TbBrandGithub, TbBrandInstagram, TbBrandLinkedin, TbFileText, TbHeartFilled } from 'react-icons/tb';
 import { email, links } from '../../data/links';
-import SkyButton from '../../scene/SkyButton';
-import TimeSwitch from '../../scene/TimeSwitch';
+import SkyButton from '../../scene/controls/SkyButton';
+import TimeSwitch from '../../scene/controls/TimeSwitch';
 import shared from '../../styles/shared.module.css';
 import Signature from './Signature';
 import styles from './Contact.module.css';

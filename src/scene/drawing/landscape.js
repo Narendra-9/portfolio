@@ -1,4 +1,4 @@
-import { INSET, LOWER } from './skies';
+import { INSET, LOWER } from '../skies';
 
 /** Layered hills in mist, as a fragment shader. The palette and amounts come from skies.js. */
 export const landscape = `#version 300 es

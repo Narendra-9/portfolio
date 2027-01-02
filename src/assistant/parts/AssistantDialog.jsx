@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import styles from './assistant.module.css';
+import styles from '../assistant.module.css';
 
 const labels = { chat: 'Text chat', voice: 'Voice conversation', video: 'Video conversation' };
 

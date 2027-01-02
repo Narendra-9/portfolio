@@ -1,5 +1,5 @@
 import { TbX } from 'react-icons/tb';
-import styles from './assistant.module.css';
+import styles from '../assistant.module.css';
 
 /** Says that this is AI, and closes it. */
 export default function TopBar({ note, onClose, children }) {

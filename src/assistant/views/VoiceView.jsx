@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { TbMessageCircle, TbMicrophone, TbMicrophoneOff, TbPhoneOff, TbVideo } from 'react-icons/tb';
-import SkyBody from '../scene/SkyBody';
-import { clock } from './allowance';
-import LiveCaption from './LiveCaption';
-import Speaker from './Speaker';
-import TopBar from './TopBar';
-import Waves from './Waves';
-import styles from './assistant.module.css';
+import SkyBody from '../../scene/SkyBody';
+import { clock } from '../limits/allowance';
+import LiveCaption from '../parts/LiveCaption';
+import Speaker from '../parts/Speaker';
+import TopBar from '../parts/TopBar';
+import Waves from '../parts/Waves';
+import styles from '../assistant.module.css';
 
 // Average loudness of an analyser frame, scaled so normal speech fills most of the range.
 function loudness(data) {

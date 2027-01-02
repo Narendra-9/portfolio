@@ -35,8 +35,14 @@ It opens at `http://127.0.0.1:3000`. Text and voice work without any keys. Video
 ```
 src/
   App.jsx       the page, in order
-  assistant/    the AI: text chat, voice call and video call
-  scene/        the sky, its sun, moon and birds, and the time of day
+  assistant/    the AI
+    views/      the three screens: chat, voice call and video call
+    parts/      the pieces those screens share
+    words/      turns what was said into the text on the screen
+    limits/     how long a visitor can talk each day
+  scene/        the sky and the time of day
+    drawing/    the landscape, birds and grain
+    controls/   the sun or moon button and the time switch
   sections/     one folder for each part of the page
     Work/demos/ the small example inside each project
   components/   used by more than one part: the header and the ask button

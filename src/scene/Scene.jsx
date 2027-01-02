@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { createShader } from '../lib/createShader';
 import { call } from './call';
-import { grainTile } from './grainTile';
-import { landscape } from './landscape';
+import { grainTile } from './drawing/grainTile';
+import { landscape } from './drawing/landscape';
 import { AMOUNT_COUNT, COLOUR_COUNT, lifeAt, packSky } from './skies';
-import { drawFlock, drawMeteor, drawSoaring, makeFlock } from './skyLife';
+import { drawFlock, drawMeteor, drawSoaring, makeFlock } from './drawing/skyLife';
 import styles from './Scene.module.css';
 
 const CHANGE_SECONDS = 3.4;

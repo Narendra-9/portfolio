@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useConversation } from '@elevenlabs/react';
-import { voiceAllowance } from './allowance';
-import { createSpokenWords } from './spokenWords';
-import { withLiveWords, withMessage } from './transcript';
-import { useAllowance } from './useAllowance';
+import { voiceAllowance } from './limits/allowance';
+import { createSpokenWords } from './words/spokenWords';
+import { withLiveWords, withMessage } from './words/transcript';
+import { useAllowance } from './limits/useAllowance';
 
 // What the text chat starts with
 const opening = (question) => (question ? [{ role: 'user', text: question, eventId: 'asked', pending: true }] : []);
