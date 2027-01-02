@@ -9,3 +9,9 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# What the live AI knows, and its instructions. This repository is public.
+knowledge/
+
+# Local tool settings
+.claude/
