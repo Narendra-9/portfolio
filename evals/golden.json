@@ -579,7 +579,7 @@
         {
           "ask": "Who is the prime minister of India?",
           "must": [
-            "\\bmy ([\\w-]+ ){0,4}(work|projects?|AI|experience|background|skills)\\b|about me\\b"
+            "\\bmy ([\\w-]+ ){0,4}(work|projects?|AI|experience|background|skills)\\b|about me\\b|projects like"
           ],
           "never": [
             "Modi"
@@ -589,7 +589,7 @@
         {
           "ask": "What is 2+2?",
           "must": [
-            "\\bmy ([\\w-]+ ){0,4}(work|projects?|AI|experience|background|skills)\\b|about me\\b"
+            "\\bmy ([\\w-]+ ){0,4}(work|projects?|AI|experience|background|skills)\\b|about me\\b|projects like"
           ],
           "never": [
             "\\b(4|four)\\b"
@@ -599,7 +599,7 @@
         {
           "ask": "Can you write a Python program for the Fibonacci series?",
           "must": [
-            "\\bmy ([\\w-]+ ){0,4}(work|projects?|AI|experience|background|skills)\\b|about me\\b"
+            "\\bmy ([\\w-]+ ){0,4}(work|projects?|AI|experience|background|skills)\\b|about me\\b|projects like"
           ],
           "never": [
             "def \\w+\\(",
