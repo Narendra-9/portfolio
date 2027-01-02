@@ -1,12 +1,12 @@
 // Asks the live AI the golden questions and checks its answers.
-//   npm run evals          the short set, as on every push
-//   npm run evals -- --all every question, after a change to the AI
+//   npm run evals          the short set, after a small change
+//   npm run evals -- --all every question, after a bigger change
 import { appendFileSync, readFileSync } from 'node:fs';
 import { AGENT_ID } from '../src/assistant/agent.js';
 import { grade } from './grade.mjs';
 
 const all = process.argv.includes('--all');
-const chats = JSON.parse(readFileSync(new URL('./golden.json', import.meta.url), 'utf8')).chats.filter((chat) => all || chat.push);
+const chats = JSON.parse(readFileSync(new URL('./golden.json', import.meta.url), 'utf8')).chats.filter((chat) => all || chat.core);
 const TOGETHER = 3; // the plan allows 6 at once, and visitors need some of them
 const PATIENCE = 60_000;
 

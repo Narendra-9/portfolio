@@ -114,6 +114,7 @@ export const projects = [
       { choice: 'AI finds, people confirm', why: 'A photo can’t show if a kiln is running or legal. So the AI says where to look, and a person makes the call.' },
     ],
     stack: ['Computer vision', 'Deep learning', 'PyTorch', 'Python', 'ResNet-18', 'Sentinel-2'],
+    question: 'Tell me about Brick Kiln Watch. What problem does it solve?',
     code: 'https://github.com/Narendra-9/brick-kiln-watch',
   },
   {
@@ -158,7 +159,7 @@ export const projects = [
       ['The problem', 'A resume can’t answer a follow-up question.', 'People decide from one page in a few minutes, and what they really want to ask never gets asked. An ordinary chatbot doesn’t fix that, because it can make things up about me.'],
       ['What I built', 'An AI version of me you can talk to, type to or meet on video.', 'Ask about any project, my experience or how I work. It answers as me, in my cloned voice, and on video a live avatar speaks the same words in sync.'],
       ['How AI is used', 'It looks things up before it speaks.', 'For every question, it searches my own notes about my work and answers from what it finds. It remembers the conversation too, so you can just ask “what was the result?”'],
-      ['How I made sure it’s right', 'More than 50 test questions, asked to the live AI.', 'They check the facts, follow-up questions, false claims and attempts to trick it. A core set runs on every change to this site, and I run the full set after bigger changes.'],
+      ['How I made sure it’s right', 'More than 60 test questions, asked to the live AI.', 'They check the facts, follow-up questions, false claims and attempts to trick it. I run a core set after small changes to the AI, and all of them after bigger ones.'],
       ['The outcome', 'You don’t have to take my word for it.', 'It’s live on this page, day and night. Ask it something hard.'],
     ],
     decisionsTitle: 'Engineering decisions',

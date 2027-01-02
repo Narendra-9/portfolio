@@ -2,7 +2,7 @@ name: Checks
 
 on:
   push:
-  workflow_dispatch: # by hand, when every question should be asked
+  workflow_dispatch: # by hand, which also asks the AI every question
 
 permissions:
   contents: read
@@ -28,7 +28,8 @@ jobs:
 
   answers:
     name: AI answers
-    needs: site # no credits spent on a site that does not build
+    if: github.event_name == 'workflow_dispatch' # asking the live AI costs credits, so never on a push
+    needs: site
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,4 +37,4 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node evals/run.mjs ${{ github.event_name != 'push' && '--all' || '' }}
+      - run: node evals/run.mjs --all
