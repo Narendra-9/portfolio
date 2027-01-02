@@ -5,9 +5,11 @@ import { anchor } from '../../lib/anchor';
 import shared from '../../styles/shared.module.css';
 import styles from './Tools.module.css';
 
-/** Projects in Experience are closed and those in Work share a stage, so bring out the one being linked to. */
+/** A project in Work is a tab. One in Experience is closed, under the tab of its role. Bring out the one being linked to. */
 const reveal = (id) => {
   const target = document.getElementById(id);
+  const role = target.closest('[role="tabpanel"]');
+  if (role) document.getElementById(role.getAttribute('aria-labelledby')).click();
   if (target.tagName === 'DETAILS') target.open = true;
   else target.click();
 };

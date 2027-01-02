@@ -1,10 +1,18 @@
-// Oldest first, for roles and for the projects in them: the trace draws them in this order.
-// `year` puts that year on the timeline where the role starts. Each project's steps are [step, what it does], in the order the work runs.
+// Who I worked for, in order. `roles` is how many of the roles below were there, and `note` is what to say about that time.
+export const employers = [
+  { name: 'GalaxE Solutions', short: 'GalaxE', roles: 1 },
+  { name: 'Endava', short: 'Endava', roles: 3, note: 'promoted twice', over: 'within two years' },
+];
+
+// Roles go oldest first, because the climb draws them in this order. Projects go strongest first.
+// `short` and `year` are for phones. Each project's steps are [step, what it does], in the order the work runs.
 // `measure` is one result, before and after. Leave `before` out if there was nothing to compare with.
 export const career = [
   {
     role: 'Software Engineering Intern',
-    year: 2024,
+    short: 'Intern',
+    when: 'February to May 2024',
+    year: '2024',
     place: 'GalaxE Solutions, February to May 2024',
     projects: [
       {
@@ -15,12 +23,15 @@ export const career = [
           ['sell', 'Cart, checkout and payments.'],
           ['deliver', 'Live order tracking, from purchase to doorstep.'],
         ],
-        result: 'Top performer among 80+ trainees',
+        measure: { label: 'among 80+ trainees', after: 'Top performer' },
       },
     ],
   },
   {
     role: 'Associate Developer',
+    short: 'Associate',
+    when: 'from August 2024',
+    year: '2024',
     place: 'Endava, from August 2024',
     projects: [
       {
@@ -49,8 +60,10 @@ export const career = [
   },
   {
     role: 'Junior ML Engineer',
-    year: 2025,
-    place: 'Endava',
+    short: 'Junior ML',
+    when: '2025',
+    year: '2025',
+    place: 'Endava, 2025',
     projects: [
       {
         name: 'Claims extraction',
@@ -72,14 +85,16 @@ export const career = [
           ['explain', 'Says why each one matches, so an analyst can agree or disagree.'],
           ['test', 'In 95 of 100 expert-checked searches, a right match is in the top 10.'],
         ],
-        measure: { label: 'Research time cut by', unit: '%', after: 60 },
+        measure: { label: 'Less research time', unit: '%', after: 60 },
       },
     ],
   },
   {
     role: 'Machine Learning Engineer',
-    year: 2026,
-    place: 'Endava, now',
+    short: 'ML Engineer',
+    when: '2026, now',
+    year: 'Now',
+    place: 'Endava, since 2026',
     projects: [
       {
         name: 'AI Companion',
@@ -93,18 +108,6 @@ export const career = [
         measure: { label: 'Query accuracy', unit: '%', before: 62, after: 88 },
       },
       {
-        name: 'Grant Compliance Review',
-        expects: 'Checks grant documents against each customer’s requirements, and shows the evidence',
-        steps: [
-          ['read', 'Takes in PDF, Word and Excel files, whatever each customer sends.'],
-          ['find', 'For every requirement, finds the parts of the documents that matter.'],
-          ['judge', 'Gemini checks one requirement at a time and points to its source.'],
-          ['prove', 'Tested on expert-reviewed cases. When it points to a source, it’s the right one 95% of the time.'],
-          ['report', 'Gives the reviewer a PDF with each finding and the evidence behind it.'],
-        ],
-        measure: { label: 'Wrongly marked compliant', unit: '%', after: 'under 5' },
-      },
-      {
         name: 'AI FinOps platform',
         expects: 'Shows where cloud money goes, and where it’s heading',
         steps: [
@@ -116,6 +119,18 @@ export const career = [
           ['deploy', 'Deployed and running on Kubernetes.'],
         ],
         measure: { label: 'Spend with a clear owner', unit: '%', before: 60, after: 95 },
+      },
+      {
+        name: 'Grant Compliance Review',
+        expects: 'Checks grant documents against each customer’s requirements, and shows the evidence',
+        steps: [
+          ['read', 'Takes in PDF, Word and Excel files, whatever each customer sends.'],
+          ['find', 'For every requirement, finds the parts of the documents that matter.'],
+          ['judge', 'Gemini checks one requirement at a time and points to its source.'],
+          ['prove', 'Tested on expert-reviewed cases. When it points to a source, it’s the right one 95% of the time.'],
+          ['report', 'Gives the reviewer a PDF with each finding and the evidence behind it.'],
+        ],
+        measure: { label: 'Wrongly marked compliant', unit: '%', after: 'under 5' },
       },
     ],
   },
