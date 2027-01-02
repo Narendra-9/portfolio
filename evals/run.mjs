@@ -1,6 +1,6 @@
 // Asks the live AI the golden questions and checks its answers.
 //   npm run evals          the short set, as on every push
-//   npm run evals -- --all every question, as each week and after a change to the AI
+//   npm run evals -- --all every question, after a change to the AI
 import { appendFileSync, readFileSync } from 'node:fs';
 import { grade } from './grade.mjs';
 

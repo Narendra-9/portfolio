@@ -13,6 +13,7 @@ const summary = [
 ];
 
 const say = (value, unit) => {
+  if (!unit) return value;
   if (unit === '%') return `${value}%`;
   return value >= 1000 ? `${value / 1000} s` : `${value} ms`;
 };

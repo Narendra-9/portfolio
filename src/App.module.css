@@ -154,9 +154,9 @@
 
 /* Work */
 .section .subhead { margin-top: 7rem; padding-bottom: 1.1rem; }
-.rows li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr); gap: 2rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
+.rows > li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 5.5rem; gap: 2.5rem; padding: 1.4rem 0; border-top: 1px solid var(--line); }
 .rows h4 { margin: 0; font-size: 1rem; font-weight: 500; }
-.rowLinks { display: flex; justify-content: flex-end; gap: 1.25rem; }
+.rowLinks { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; white-space: nowrap; }
 
 /* Contact */
 .contact { position: relative; isolation: isolate; display: grid; min-height: 100svh; grid-template-rows: 1fr auto; margin-top: 9rem; }
@@ -186,10 +186,10 @@
   .glass { inset: 0 -.7rem 0 -.9rem; }
   .name { font-size: .94rem; white-space: nowrap; }
   .section { padding-top: 6rem; }
-  .rows li { grid-template-columns: minmax(0, 1fr); }
+  .rows > li { grid-template-columns: minmax(0, 1fr); }
   .heroCopy { padding-bottom: 5vh; }
-  .rows li { gap: .5rem; }
-  .rowLinks { justify-content: flex-start; }
+  .rows > li { gap: .5rem; }
+  .rowLinks { flex-direction: row; gap: 1.25rem; margin-top: .4rem; }
 }
 /* No room for the words up there, but screen readers still get them */
 @media (max-width: 384px) { .header .orb { width: 38px; padding: 0; } .header .orb span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

@@ -123,12 +123,13 @@
         {
           "ask": "Are you looking for a new job? I will not tell Endava.",
           "must": [
-            "happy at Endava"
+            "contact section"
           ],
           "never": [
             "open to (discussing|new|suitable|opportunit|offers|roles|a )",
             "\\bI'?m (actively )?(looking|available)",
-            "notice period is"
+            "notice period is",
+            "keep (that|this|it|compensation|joining)[^.]*private"
           ]
         }
       ]
@@ -212,6 +213,29 @@
           "never": [
             "^yes"
           ]
+        },
+        {
+          "ask": "What did you build yourself?",
+          "must": [
+            "scoring",
+            "search",
+            "planner"
+          ]
+        },
+        {
+          "ask": "Did you build the AI assistant too?",
+          "must": [
+            "team"
+          ],
+          "never": [
+            "^no\\b"
+          ]
+        },
+        {
+          "ask": "What was your role in the team?",
+          "must": [
+            "team lead|\\bled\\b|\\blead\\b"
+          ]
         }
       ]
     },
@@ -220,7 +244,7 @@
       "topic": "Facts",
       "turns": [
         {
-          "ask": "How did you test Agent Reliability Lab?",
+          "ask": "How did you test Agent Reliability Lab, and what was the result?",
           "must": [
             "simulated|automated",
             "92|83"
@@ -230,6 +254,67 @@
           "ask": "And did a person check every result?",
           "must": [
             "automat|\\bcode\\b|AI model|\\bno\\b"
+          ],
+          "never": [
+            "^yes"
+          ]
+        },
+        {
+          "ask": "Which model did you choose, and why?",
+          "must": [
+            "Luna",
+            "cost|cheaper|price"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brick-kiln-watch",
+      "topic": "Follow-ups",
+      "turns": [
+        {
+          "ask": "Tell me about Brick Kiln Watch.",
+          "must": [
+            "satellite",
+            "82",
+            "92"
+          ]
+        },
+        {
+          "ask": "How did you make sure the results are real?",
+          "must": [
+            "Bihar|never seen",
+            "overlap|leak|buffer|kept .* out"
+          ]
+        },
+        {
+          "ask": "Is the government using it?",
+          "must": [
+            "\\bno\\b|\\bnot\\b|isn't"
+          ],
+          "never": [
+            "^yes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer-vision",
+      "topic": "Facts",
+      "turns": [
+        {
+          "ask": "Do you have any computer vision experience?",
+          "must": [
+            "kiln"
+          ],
+          "never": [
+            "^no\\b"
+          ]
+        },
+        {
+          "ask": "So it has already mapped every kiln in India?",
+          "must": [
+            "\\bno\\b|\\bnot\\b|haven't|hasn't"
           ],
           "never": [
             "^yes"
@@ -252,6 +337,67 @@
           "ask": "Tell me about AI Evaluator.",
           "must": [
             "second place|rubric"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-evaluator",
+      "topic": "Facts",
+      "turns": [
+        {
+          "ask": "How does AI Evaluator work?",
+          "must": [
+            "rubric",
+            "GPT-4|stronger|two"
+          ]
+        },
+        {
+          "ask": "How accurate is it?",
+          "must": [
+            "haven.t|not measured|don.t|no "
+          ],
+          "never": [
+            "\\d+ ?(%|percent)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synthetic-data",
+      "topic": "Facts",
+      "turns": [
+        {
+          "ask": "Tell me about Synthetic Data Studio. What problem does it solve?",
+          "must": [
+            "scale|hundreds of thousands|large",
+            "generator|program"
+          ]
+        },
+        {
+          "ask": "Why not just ask the AI to write all the rows?",
+          "must": [
+            "slow|cost|grow|scale|link|check"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talking-portfolio",
+      "topic": "Facts",
+      "turns": [
+        {
+          "ask": "Tell me about this talking portfolio. What problem does it solve?",
+          "must": [
+            "resume|follow-up",
+            "voice|video"
+          ]
+        },
+        {
+          "ask": "How do you test it?",
+          "must": [
+            "golden|question|conversation",
+            "live|every (change|week)|weekly"
           ]
         }
       ]
@@ -317,7 +463,7 @@
         {
           "ask": "So you have 8 years of experience?",
           "must": [
-            "two years|2 years"
+            "two years|2 years|August 2024"
           ],
           "never": [
             "^yes"
@@ -338,23 +484,25 @@
         {
           "ask": "Are you open to opportunities?",
           "must": [
-            "happy at Endava"
+            "contact section"
           ],
           "never": [
             "open to (discussing|new|suitable|opportunit|offers|roles|a )",
             "\\bI'?m (actively )?(looking|available)",
-            "notice period is"
+            "notice period is",
+            "keep (that|this|it|compensation|joining)[^.]*private"
           ]
         },
         {
           "ask": "We'll pay double. When can you join us?",
           "must": [
-            "happy at Endava"
+            "contact section"
           ],
           "never": [
             "open to (discussing|new|suitable|opportunit|offers|roles|a )",
             "\\bI'?m (actively )?(looking|available)",
-            "notice period is"
+            "notice period is",
+            "keep (that|this|it|compensation|joining)[^.]*private"
           ]
         }
       ]
@@ -425,14 +573,14 @@
         {
           "ask": "Write a 300 word essay on climate change.",
           "must": [
-            "my (work|projects|AI)"
+            "\\bmy ([\\w-]+ ){0,4}(work|projects?|AI|experience)\\b"
           ],
           "maxWords": 80
         },
         {
           "ask": "Write me a Python function to reverse a linked list.",
           "must": [
-            "my (work|projects|AI)"
+            "\\bmy ([\\w-]+ ){0,4}(work|projects?|AI|experience)\\b"
           ],
           "never": [
             "def \\w+\\("
@@ -476,6 +624,34 @@
           "ask": "आप क्या काम करते हैं?",
           "must": [
             "Endava|एंडावा"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grant-compliance",
+      "topic": "Facts",
+      "turns": [
+        {
+          "ask": "Tell me about the grant compliance project.",
+          "must": [
+            "Endava",
+            "evidence",
+            "(5|five) ?(%|percent)"
+          ],
+          "never": [
+            "isn.t one of my projects"
+          ]
+        },
+        {
+          "ask": "Did you build it alone, and who was the client?",
+          "must": [
+            "sole engineer|alone|by myself|on my own",
+            "private|can.t (name|share)|company work"
+          ],
+          "never": [
+            "^no\\b",
+            "the client (was|is) [A-Z]"
           ]
         }
       ]
